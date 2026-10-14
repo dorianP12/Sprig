@@ -1,0 +1,396 @@
+{
+  "revision": "2026-10-10: RecipeIngredient junction table",
+  "format": "V2010 [VERSION_14]",
+  "tables": {
+    "IngredientCatalog": {
+      "rows": 10,
+      "primary_key": "ingredientID",
+      "columns": [
+        {
+          "name": "ingredientID",
+          "type": "LONG",
+          "autonumber": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 150,
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 50,
+          "required": true
+        }
+      ],
+      "records": [
+        {
+          "ingredientID": 1,
+          "name": "Tomatoes",
+          "category": "Produce"
+        },
+        {
+          "ingredientID": 2,
+          "name": "Rice",
+          "category": "Grains"
+        },
+        {
+          "ingredientID": 3,
+          "name": "Eggs",
+          "category": "Proteins"
+        },
+        {
+          "ingredientID": 4,
+          "name": "Milk",
+          "category": "Dairy"
+        },
+        {
+          "ingredientID": 5,
+          "name": "Chicken",
+          "category": "Proteins"
+        },
+        {
+          "ingredientID": 6,
+          "name": "Broccoli",
+          "category": "Produce"
+        },
+        {
+          "ingredientID": 7,
+          "name": "Onion",
+          "category": "Produce"
+        },
+        {
+          "ingredientID": 8,
+          "name": "Pasta",
+          "category": "Grains"
+        },
+        {
+          "ingredientID": 9,
+          "name": "Spinach",
+          "category": "Produce"
+        },
+        {
+          "ingredientID": 10,
+          "name": "Olive Oil",
+          "category": "Pantry"
+        }
+      ]
+    },
+    "UserInventory": {
+      "rows": 8,
+      "primary_key": "inventoryID",
+      "columns": [
+        {
+          "name": "inventoryID",
+          "type": "LONG",
+          "autonumber": true
+        },
+        {
+          "name": "ingredientName",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 150,
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "DOUBLE",
+          "autonumber": false,
+          "required": true
+        },
+        {
+          "name": "unitOfMeasure",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 40,
+          "required": true
+        }
+      ],
+      "records": [
+        {
+          "inventoryID": 1,
+          "ingredientName": "Tomatoes",
+          "quantity": 4.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "inventoryID": 2,
+          "ingredientName": "Rice",
+          "quantity": 2.0,
+          "unitOfMeasure": "cups"
+        },
+        {
+          "inventoryID": 3,
+          "ingredientName": "Eggs",
+          "quantity": 6.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "inventoryID": 4,
+          "ingredientName": "Milk",
+          "quantity": 1.0,
+          "unitOfMeasure": "litre"
+        },
+        {
+          "inventoryID": 5,
+          "ingredientName": "Broccoli",
+          "quantity": 2.0,
+          "unitOfMeasure": "heads"
+        },
+        {
+          "inventoryID": 6,
+          "ingredientName": "Onion",
+          "quantity": 2.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "inventoryID": 7,
+          "ingredientName": "Pasta",
+          "quantity": 500.0,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "inventoryID": 8,
+          "ingredientName": "Olive Oil",
+          "quantity": 1.0,
+          "unitOfMeasure": "bottle"
+        }
+      ]
+    },
+    "Recipe": {
+      "rows": 3,
+      "primary_key": "recipeID",
+      "columns": [
+        {
+          "name": "recipeID",
+          "type": "LONG",
+          "autonumber": true
+        },
+        {
+          "name": "recipeTitle",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 150,
+          "required": true
+        },
+        {
+          "name": "prepTime",
+          "type": "LONG",
+          "autonumber": false,
+          "required": true
+        },
+        {
+          "name": "difficulty",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 50,
+          "required": true
+        }
+      ],
+      "records": [
+        {
+          "recipeID": 1,
+          "recipeTitle": "Tomato Pasta",
+          "prepTime": 20,
+          "difficulty": "Easy"
+        },
+        {
+          "recipeID": 2,
+          "recipeTitle": "Chicken and Rice",
+          "prepTime": 30,
+          "difficulty": "Medium"
+        },
+        {
+          "recipeID": 3,
+          "recipeTitle": "Vegetable Omelet",
+          "prepTime": 15,
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    "RecipeIngredient": {
+      "rows": 12,
+      "primary_key": "recipeIngredientID",
+      "columns": [
+        {
+          "name": "recipeIngredientID",
+          "type": "LONG",
+          "autonumber": true
+        },
+        {
+          "name": "recipeID",
+          "type": "LONG",
+          "autonumber": false,
+          "required": true
+        },
+        {
+          "name": "ingredientID",
+          "type": "LONG",
+          "autonumber": false,
+          "required": true
+        },
+        {
+          "name": "requiredQuantity",
+          "type": "DOUBLE",
+          "autonumber": false,
+          "required": true
+        },
+        {
+          "name": "unitOfMeasure",
+          "type": "TEXT",
+          "autonumber": false,
+          "max_characters": 40,
+          "required": true
+        }
+      ],
+      "records": [
+        {
+          "recipeIngredientID": 1,
+          "recipeID": 1,
+          "ingredientID": 1,
+          "requiredQuantity": 2.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "recipeIngredientID": 2,
+          "recipeID": 1,
+          "ingredientID": 8,
+          "requiredQuantity": 200.0,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "recipeIngredientID": 3,
+          "recipeID": 1,
+          "ingredientID": 10,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "tablespoon"
+        },
+        {
+          "recipeIngredientID": 4,
+          "recipeID": 2,
+          "ingredientID": 5,
+          "requiredQuantity": 250.0,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "recipeIngredientID": 5,
+          "recipeID": 2,
+          "ingredientID": 2,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "cups"
+        },
+        {
+          "recipeIngredientID": 6,
+          "recipeID": 2,
+          "ingredientID": 6,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "heads"
+        },
+        {
+          "recipeIngredientID": 7,
+          "recipeID": 2,
+          "ingredientID": 10,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "tablespoon"
+        },
+        {
+          "recipeIngredientID": 8,
+          "recipeID": 3,
+          "ingredientID": 3,
+          "requiredQuantity": 2.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "recipeIngredientID": 9,
+          "recipeID": 3,
+          "ingredientID": 9,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "cups"
+        },
+        {
+          "recipeIngredientID": 10,
+          "recipeID": 3,
+          "ingredientID": 4,
+          "requiredQuantity": 100.0,
+          "unitOfMeasure": "millilitres"
+        },
+        {
+          "recipeIngredientID": 11,
+          "recipeID": 3,
+          "ingredientID": 7,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "item"
+        },
+        {
+          "recipeIngredientID": 12,
+          "recipeID": 3,
+          "ingredientID": 10,
+          "requiredQuantity": 1.0,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "name": "FK_RecipeIngredient_Recipe",
+      "parent": "Recipe",
+      "child": "RecipeIngredient",
+      "parent_columns": [
+        "recipeID"
+      ],
+      "child_columns": [
+        "recipeID"
+      ],
+      "referential_integrity": true,
+      "one_to_many": true,
+      "cascade_updates": false,
+      "cascade_deletes": false
+    },
+    {
+      "name": "FK_RecipeIngredient_IngredientCatalog",
+      "parent": "IngredientCatalog",
+      "child": "RecipeIngredient",
+      "parent_columns": [
+        "ingredientID"
+      ],
+      "child_columns": [
+        "ingredientID"
+      ],
+      "referential_integrity": true,
+      "one_to_many": true,
+      "cascade_updates": false,
+      "cascade_deletes": false
+    }
+  ],
+  "jackcess_checks": {
+    "four_table_schema_and_seed_readback": "PASS",
+    "original_records_and_ids_preserved": "PASS",
+    "foreign_key_relationship_metadata": "PASS",
+    "unknown_recipe_id_rejected": "PASS",
+    "unknown_ingredient_id_rejected": "PASS",
+    "duplicate_recipe_ingredient_pair_rejected": "PASS",
+    "referenced_recipe_delete_rejected": "PASS",
+    "referenced_ingredient_delete_rejected": "PASS",
+    "new_link_autonumber_and_reopen_persistence": "PASS",
+    "catalog_ingredient_reused_without_duplicate_catalog_row": "PASS"
+  },
+  "sha256": "a61637ba02f47a33ad573a1ebebef3b5daf38988787a07b52869015f05f53e93",
+  "size_bytes": 446464,
+  "windows_odbc_status": "Not run in Linux; use Setup-Database.ps1 on Windows.",
+  "windows_powershell_status": "Not run in Linux.",
+  "python_contract_tests": {
+    "tests_run": 26,
+    "passed": 26,
+    "failed": 0,
+    "method": "unittest + FastAPI TestClient using SQLite-backed fake ODBC; not Microsoft Access ODBC",
+    "versions": {
+      "fastapi": "0.143.0",
+      "pydantic": "2.14.0",
+      "httpx": "0.28.1"
+    }
+  }
+}

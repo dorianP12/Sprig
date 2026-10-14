@@ -1,0 +1,43 @@
+{
+  "IngredientCatalog": [
+    {"name": "Tomatoes", "category": "Produce"},
+    {"name": "Rice", "category": "Grains"},
+    {"name": "Eggs", "category": "Proteins"},
+    {"name": "Milk", "category": "Dairy"},
+    {"name": "Chicken", "category": "Proteins"},
+    {"name": "Broccoli", "category": "Produce"},
+    {"name": "Onion", "category": "Produce"},
+    {"name": "Pasta", "category": "Grains"},
+    {"name": "Spinach", "category": "Produce"},
+    {"name": "Olive Oil", "category": "Pantry"}
+  ],
+  "UserInventory": [
+    {"ingredientName": "Tomatoes", "quantity": 4.0, "unitOfMeasure": "item"},
+    {"ingredientName": "Rice", "quantity": 2.0, "unitOfMeasure": "cups"},
+    {"ingredientName": "Eggs", "quantity": 6.0, "unitOfMeasure": "item"},
+    {"ingredientName": "Milk", "quantity": 1.0, "unitOfMeasure": "litre"},
+    {"ingredientName": "Broccoli", "quantity": 2.0, "unitOfMeasure": "heads"},
+    {"ingredientName": "Onion", "quantity": 2.0, "unitOfMeasure": "item"},
+    {"ingredientName": "Pasta", "quantity": 500.0, "unitOfMeasure": "grams"},
+    {"ingredientName": "Olive Oil", "quantity": 1.0, "unitOfMeasure": "bottle"}
+  ],
+  "Recipe": [
+    {"recipeTitle": "Tomato Pasta", "prepTime": 20, "difficulty": "Easy"},
+    {"recipeTitle": "Chicken and Rice", "prepTime": 30, "difficulty": "Medium"},
+    {"recipeTitle": "Vegetable Omelet", "prepTime": 15, "difficulty": "Easy"}
+  ],
+  "RecipeIngredient": [
+    {"recipeID": 1, "ingredientID": 1, "requiredQuantity": 2.0, "unitOfMeasure": "item"},
+    {"recipeID": 1, "ingredientID": 8, "requiredQuantity": 200.0, "unitOfMeasure": "grams"},
+    {"recipeID": 1, "ingredientID": 10, "requiredQuantity": 1.0, "unitOfMeasure": "tablespoon"},
+    {"recipeID": 2, "ingredientID": 5, "requiredQuantity": 250.0, "unitOfMeasure": "grams"},
+    {"recipeID": 2, "ingredientID": 2, "requiredQuantity": 1.0, "unitOfMeasure": "cups"},
+    {"recipeID": 2, "ingredientID": 6, "requiredQuantity": 1.0, "unitOfMeasure": "heads"},
+    {"recipeID": 2, "ingredientID": 10, "requiredQuantity": 1.0, "unitOfMeasure": "tablespoon"},
+    {"recipeID": 3, "ingredientID": 3, "requiredQuantity": 2.0, "unitOfMeasure": "item"},
+    {"recipeID": 3, "ingredientID": 9, "requiredQuantity": 1.0, "unitOfMeasure": "cups"},
+    {"recipeID": 3, "ingredientID": 4, "requiredQuantity": 100.0, "unitOfMeasure": "millilitres"},
+    {"recipeID": 3, "ingredientID": 7, "requiredQuantity": 1.0, "unitOfMeasure": "item"},
+    {"recipeID": 3, "ingredientID": 10, "requiredQuantity": 1.0, "unitOfMeasure": "tablespoon"}
+  ]
+}

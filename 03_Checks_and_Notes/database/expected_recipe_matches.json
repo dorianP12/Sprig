@@ -1,0 +1,40 @@
+[
+  {
+    "recipeID": 1,
+    "title": "Tomato Pasta",
+    "matchPercentage": 100.0,
+    "onHand": [
+      "Tomatoes",
+      "Pasta",
+      "Olive Oil"
+    ],
+    "missing": []
+  },
+  {
+    "recipeID": 2,
+    "title": "Chicken and Rice",
+    "matchPercentage": 75.0,
+    "onHand": [
+      "Rice",
+      "Broccoli",
+      "Olive Oil"
+    ],
+    "missing": [
+      "Chicken"
+    ]
+  },
+  {
+    "recipeID": 3,
+    "title": "Vegetable Omelet",
+    "matchPercentage": 80.0,
+    "onHand": [
+      "Eggs",
+      "Milk",
+      "Onion",
+      "Olive Oil"
+    ],
+    "missing": [
+      "Spinach"
+    ]
+  }
+]
