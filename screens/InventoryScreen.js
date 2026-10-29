@@ -6,11 +6,12 @@ import {
   TextInput,
   TouchableOpacity,
   FlatList,
-  SafeAreaView,
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { INITIAL_PANTRY, MOCK_RECIPES } from '../mockData';
+
 
 // 10.0.2.2 routes directly to your host machine's localhost from the Android emulator
 const API_BASE = 'http://10.0.2.2:8000';
