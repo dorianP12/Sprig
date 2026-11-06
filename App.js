@@ -5,7 +5,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-
+import { Ionicons } from '@expo/vector-icons';
 
 import HomeScreen from './screens/HomeScreen';
 import InventoryScreen from './screens/InventoryScreen';
@@ -28,11 +28,12 @@ export default function App() {
           tabBarInactiveTintColor: '#9a9a8a',
         }}
       >
-        <Tab.Screen name="Home" component={HomeScreen} />
-        <Tab.Screen name="Inventory" component={InventoryScreen} />
-        <Tab.Screen name="Recipes" component={RecipesScreen} />
-        <Tab.Screen name="For You" component={ForYouScreen} />
-        <Tab.Screen name="Grocery" component={GroceryScreen} />
+        <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: ({ color, size }) => (<Ionicons name="home" size={size} color={color} />) }} />
+        <Tab.Screen name="Inventory" component={InventoryScreen} options={{ tabBarIcon: ({ color, size }) => (<Ionicons name="list" size={size} color={color} />) }} />
+        <Tab.Screen name="Recipes" component={RecipesScreen} options={{ tabBarIcon: ({ color, size }) => (<Ionicons name="book" size={size} color={color} />) }} />
+        <Tab.Screen name="For You" component={ForYouScreen} options={{ tabBarIcon: ({ color, size }) => (<Ionicons name="star" size={size} color={color} />) }} />
+      <Tab.Screen name="Grocery" component={GroceryScreen} options={{ tabBarIcon: ({ color, size }) => (<Ionicons name="cart" size={size} color={color} />) }} />
+
       </Tab.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>
