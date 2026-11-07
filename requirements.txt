@@ -1,0 +1,4 @@
+fastapi
+pydantic
+pyodbc
+uvicorn[standard]
