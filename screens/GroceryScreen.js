@@ -1,7 +1,6 @@
-// screens/GroceryScreen.js — Nov 8 2026, branch dorian-grocery
-// Figma structure + live shopping list on top.
-// NO placeholder prices — Dorian is collecting real prices in-store.
-// Check-offs PERSIST via AsyncStorage.
+// screens/GroceryScreen.js — Nov 8 2026, branch dorian-meal-plan, v2
+// Reads the meal plan (sprig_meal_plan_v1) saved from Recipes.
+// Shopping List = missing items for PLANNED meals only, counted.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -16,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const MATCHES_URL = 'http://10.0.2.2:8000/api/recipes/matches';
+const MEAL_PLAN_KEY = 'sprig_meal_plan_v1';
 const CHECKED_KEY = 'sprig_grocery_checked_v1';
 
 const STORES = [
@@ -35,57 +34,42 @@ function displayName(name, count) {
 }
 
 export default function GroceryScreen({ navigation }) {
-  const [items, setItems] = useState([]);
-  const [recipeTitles, setRecipeTitles] = useState([]);
+  const [plan, setPlan] = useState({});
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [selectedDay, setSelectedDay] = useState('Mon');
   const [selectedStore, setSelectedStore] = useState("Tony's");
   const [checked, setChecked] = useState([]);
 
-  const loadChecked = async () => {
-    try {
-      const raw = await AsyncStorage.getItem(CHECKED_KEY);
-      if (raw) setChecked(JSON.parse(raw));
-    } catch (e) {}
-  };
-
-  const fetchGrocery = async () => {
+  const loadAll = async () => {
     try {
       setLoading(true);
-      setError(null);
-      await loadChecked();
-
-      const response = await fetch(MATCHES_URL);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-
-      setRecipeTitles(data.map((r) => r.recipeTitle));
-
-      const counts = {};
-      data.forEach((r) => {
-        (r.missing || []).forEach((name) => {
-          const key = String(name).toLowerCase();
-          if (!counts[key]) counts[key] = { name: String(name), count: 0 };
-          counts[key].count += 1;
-        });
-      });
-      const combined = Object.values(counts).sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
-      setItems(combined);
-    } catch (e) {
-      setError(e.message);
-    } finally {
+      const [planRaw, checkedRaw] = await Promise.all([
+        AsyncStorage.getItem(MEAL_PLAN_KEY),
+        AsyncStorage.getItem(CHECKED_KEY),
+      ]);
+      if (planRaw) setPlan(JSON.parse(planRaw));
+      if (checkedRaw) setChecked(JSON.parse(checkedRaw));
+    } catch (e) {}
+    finally {
       setLoading(false);
     }
   };
 
   useFocusEffect(
     useCallback(() => {
-      fetchGrocery();
+      loadAll();
     }, [])
   );
+
+  const removeFromPlan = async (recipeId, day) => {
+    try {
+      const raw = await AsyncStorage.getItem(MEAL_PLAN_KEY);
+      const current = raw ? JSON.parse(raw) : {};
+      current[day] = (current[day] || []).filter((r) => r.id !== recipeId);
+      await AsyncStorage.setItem(MEAL_PLAN_KEY, JSON.stringify(current));
+      setPlan(current);
+    } catch (e) {}
+  };
 
   const toggleChecked = async (key) => {
     const next = checked.includes(key)
@@ -105,16 +89,18 @@ export default function GroceryScreen({ navigation }) {
     );
   }
 
-  if (error) {
-    return (
-      <SafeAreaView style={[styles.container, styles.center]}>
-        <Text style={styles.errorText}>Couldn't load Grocery: {error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchGrocery}>
-          <Text style={styles.retryText}>Retry</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
-    );
-  }
+  const allPlanned = DAYS.flatMap((day) => plan[day] || []);
+  const dayMeals = plan[selectedDay] || [];
+
+  const counts = {};
+  allPlanned.forEach((r) => {
+    (r.missing || []).forEach((name) => {
+      const key = String(name).toLowerCase();
+      if (!counts[key]) counts[key] = { name: String(name), count: 0 };
+      counts[key].count += 1;
+    });
+  });
+  const items = Object.values(counts).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <SafeAreaView style={styles.container}>
@@ -123,58 +109,88 @@ export default function GroceryScreen({ navigation }) {
         <Text style={styles.subtitle}>Ingredients needed each day</Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayStrip}>
-          {DAYS.map((day) => (
-            <TouchableOpacity
-              key={day}
-              style={[styles.dayButton, selectedDay === day && styles.dayButtonSelected]}
-              onPress={() => setSelectedDay(day)}
-            >
-              <Text style={[styles.dayText, selectedDay === day && styles.dayTextSelected]}>{day}</Text>
-              <Text style={styles.dayCount}>—</Text>
-            </TouchableOpacity>
-          ))}
+          {DAYS.map((day) => {
+            const count = (plan[day] || []).length;
+            return (
+              <TouchableOpacity
+                key={day}
+                style={[styles.dayButton, selectedDay === day && styles.dayButtonSelected]}
+                onPress={() => setSelectedDay(day)}
+              >
+                <Text style={[styles.dayText, selectedDay === day && styles.dayTextSelected]}>{day}</Text>
+                <Text style={styles.dayCount}>{count > 0 ? count : '—'}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
 
         <Text style={styles.sectionTitle}>{selectedDay}'s Meals</Text>
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyEmoji}>🗓️</Text>
-          <Text style={styles.emptyTitle}>No meals planned</Text>
-          <Text style={styles.cardDetail}>Add meals in the Meal Prep planner</Text>
-        </View>
+        {dayMeals.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyEmoji}>🗓️</Text>
+            <Text style={styles.emptyTitle}>No meals planned</Text>
+            <Text style={styles.cardDetail}>Add meals from the Recipes tab</Text>
+          </View>
+        ) : (
+          dayMeals.map((meal) => (
+            <View key={meal.id} style={styles.mealCard}>
+              <Text style={styles.mealTitle}>
+                {meal.title} ({meal.matchPercentage}% Match)
+              </Text>
+              {meal.prepTime != null && (
+                <Text style={styles.cardDetail}>
+                  Prep: {meal.prepTime} min · {meal.difficulty}
+                </Text>
+              )}
+              <Text style={styles.cardDetail}>On Hand: {(meal.onHand || []).join(', ')}</Text>
+              {(meal.missing || []).length > 0 && (
+                <Text style={styles.missingText}>Missing: {meal.missing.join(', ')}</Text>
+              )}
+              <TouchableOpacity onPress={() => removeFromPlan(meal.id, selectedDay)}>
+                <Text style={styles.removeText}>Remove from {selectedDay}</Text>
+              </TouchableOpacity>
+            </View>
+          ))
+        )}
 
         <Text style={styles.sectionTitle}>Shopping List</Text>
-        <Text style={styles.note}>
-          From {recipeTitles.length} recipe{recipeTitles.length === 1 ? '' : 's'}: {recipeTitles.join(', ') || 'none yet'}
-        </Text>
-        {items.length === 0 ? (
+        {allPlanned.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.bodyText}>
-              You're all set — nothing missing. You can make all {recipeTitles.length} recipes with what's in your pantry.
+              Nothing planned yet — add recipes from the Recipes tab and the missing ingredients for your planned week will show up here.
             </Text>
-            <Text style={[styles.bodyText, { marginTop: 8 }]}>
-              Tip for the demo: reset the pantry to the 8-item starter copy and missing items will show up here.
+          </View>
+        ) : items.length === 0 ? (
+          <View style={styles.card}>
+            <Text style={styles.bodyText}>
+              You're all set — nothing missing for your planned meals this week.
             </Text>
           </View>
         ) : (
-          items.map((item) => {
-            const key = item.name.toLowerCase();
-            const isChecked = checked.includes(key);
-            return (
-              <TouchableOpacity
-                key={key}
-                style={styles.itemRow}
-                onPress={() => toggleChecked(key)}
-              >
-                <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
-                  {isChecked && <Text style={styles.checkmark}>✓</Text>}
-                </View>
-                <Text style={[styles.itemName, isChecked && styles.itemChecked]}>
-                  {displayName(item.name, item.count)}
-                </Text>
-                <Text style={styles.itemCount}>×{item.count}</Text>
-              </TouchableOpacity>
-            );
-          })
+          <>
+            <Text style={styles.note}>
+              For {allPlanned.length} planned meal{allPlanned.length === 1 ? '' : 's'} this week
+            </Text>
+            {items.map((item) => {
+              const key = item.name.toLowerCase();
+              const isChecked = checked.includes(key);
+              return (
+                <TouchableOpacity
+                  key={key}
+                  style={styles.itemRow}
+                  onPress={() => toggleChecked(key)}
+                >
+                  <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
+                    {isChecked && <Text style={styles.checkmark}>✓</Text>}
+                  </View>
+                  <Text style={[styles.itemName, isChecked && styles.itemChecked]}>
+                    {displayName(item.name, item.count)}
+                  </Text>
+                  <Text style={styles.itemCount}>×{item.count}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </>
         )}
 
         <Text style={styles.sectionTitle}>Choose a Store</Text>
@@ -227,6 +243,10 @@ const styles = StyleSheet.create({
   emptyCard: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#3A3F22', borderRadius: 12, padding: 20, alignItems: 'center', marginBottom: 4 },
   emptyEmoji: { fontSize: 24 },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: '#F0EDD8', marginTop: 8 },
+  mealCard: { backgroundColor: '#222616', borderColor: '#3A3F22', borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 8 },
+  mealTitle: { fontSize: 15, fontWeight: '700', color: '#F0EDD8' },
+  missingText: { color: '#E57373', fontSize: 13, marginTop: 2 },
+  removeText: { color: '#E57373', fontSize: 13, fontWeight: '700', marginTop: 8 },
   itemRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#222616', borderColor: '#3A3F22', borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 8 },
   checkbox: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#7A9A3A', justifyContent: 'center', alignItems: 'center', marginRight: 10 },
   checkboxChecked: { backgroundColor: '#7A9A3A' },
@@ -243,7 +263,4 @@ const styles = StyleSheet.create({
   selectedPill: { fontSize: 11, fontWeight: '700', color: '#A8D08D', marginTop: 8 },
   allergyCard: { backgroundColor: '#4A3A1A', borderRadius: 12, padding: 14, marginTop: 12 },
   allergyText: { fontSize: 13, color: '#F0EDD8', lineHeight: 18 },
-  errorText: { fontSize: 14, color: '#E57373', textAlign: 'center', marginBottom: 12 },
-  retryButton: { backgroundColor: '#7A9A3A', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8 },
-  retryText: { color: '#181A0C', fontWeight: '700' },
 });
