@@ -1,6 +1,12 @@
-// App.js — v3, Nov 8 2026, branch dorian-disclaimer
-// Adds the first-launch Health & Safety Disclaimer modal, exact Figma wording.
-// Shows on first launch only — acceptance saved on the phone.
+// App.js — v3, Nov 8 2026, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only.
+// App.js = the entry point: navigation + the first-launch disclaimer.
+// 1. TabNavigator — the 5 bottom tabs (Home, Inventory, Recipes,
+//    For You, Grocery), with a gear icon in the header that opens Profile
+// 2. Stack.Navigator — MainTabs underneath, Profile on top of it
+//    (Profile is a stack screen, not a tab, so it gets a back button)
+// 3. DisclaimerModal — first-launch Health & Safety Disclaimer,
+//    exact Figma wording, shown over everything until accepted
 
 import React, { useState, useEffect } from 'react';
 import { TouchableOpacity, Modal, ScrollView, Text, View, StyleSheet } from 'react-native';
@@ -21,8 +27,15 @@ import ProfileScreen from './screens/ProfileScreen';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
+// Acceptance flag, saved on the phone. Value is the string '1'
+// (AsyncStorage stores strings only). First launch only — the
+// Figma preview shows the modal every launch because it does not
+// persist acceptance; this app does.
 const DISCLAIMER_KEY = 'sprig_disclaimer_accepted_v1';
 
+// The 5 bottom tabs. The gear icon in every tab header opens
+// Profile — it works from any tab because Profile is a stack
+// screen above the tabs (see App below), not a tab itself.
 function TabNavigator() {
   return (
     <Tab.Navigator
@@ -51,6 +64,12 @@ function TabNavigator() {
   );
 }
 
+// First-launch disclaimer modal. Deliberately no close / X button
+// and no Decline — the only way past it is to tick the checkbox
+// and tap "I Understand". The button stays greyed out and disabled
+// until the box is ticked. Text is exact Figma wording — do not
+// paraphrase it. To re-test the modal: clear app storage in the
+// emulator, or uninstall and reinstall the app.
 function DisclaimerModal({ visible, onAccept }) {
   const [checked, setChecked] = useState(false);
 
@@ -83,6 +102,8 @@ function DisclaimerModal({ visible, onAccept }) {
               </Text>
             </View>
 
+            {/* Required checkbox — the Continue button below stays
+                disabled until this is ticked. */}
             <TouchableOpacity
               style={styles.checkRow}
               onPress={() => setChecked(!checked)}
@@ -114,6 +135,9 @@ function DisclaimerModal({ visible, onAccept }) {
 export default function App() {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
 
+  // On launch, check whether the disclaimer was already accepted.
+  // If the storage read itself fails, show the modal — failing
+  // safe (show it) rather than skipping it.
   useEffect(() => {
     const checkDisclaimer = async () => {
       try {
@@ -126,6 +150,8 @@ export default function App() {
     checkDisclaimer();
   }, []);
 
+  // Save acceptance, then hide the modal. It will not show again
+  // on the next launch (until app storage is cleared).
   const acceptDisclaimer = async () => {
     try {
       await AsyncStorage.setItem(DISCLAIMER_KEY, '1');
@@ -149,6 +175,8 @@ export default function App() {
             }}
           />
         </Stack.Navigator>
+        {/* Rendered outside the Stack, inside the NavigationContainer,
+            so the modal overlays every tab and the Profile screen. */}
         <DisclaimerModal visible={showDisclaimer} onAccept={acceptDisclaimer} />
       </NavigationContainer>
     </SafeAreaProvider>

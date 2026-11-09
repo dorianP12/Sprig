@@ -1,6 +1,13 @@
-// screens/GroceryScreen.js — Nov 8 2026, branch dorian-meal-plan, v2
-// Reads the meal plan (sprig_meal_plan_v1) saved from Recipes.
-// Shopping List = missing items for PLANNED meals only, counted.
+// screens/GroceryScreen.js — Nov 8 2026, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only.
+// Grocery = Weekly Schedule + planned meals + shopping list + stores.
+// 1. Weekly Schedule header + 7-day strip (Mon–Sun, Figma layout)
+// 2. "[Day]'s Meals" — planned recipes for the selected day, or empty state
+// 3. Shopping List — missing items for PLANNED meals only, combined + counted
+// 4. Choose a Store — beta stores, no prices yet
+// 5. Allergy reminder — exact Figma wording
+// The meal plan is saved on the phone (AsyncStorage), not the backend —
+// Recipes writes it, Grocery reads it. See MEAL_PLAN_KEY below.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -15,9 +22,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// Same key RecipesScreen writes — keep this exact string in both files.
+// Shape: { Mon: [recipe, ...], Tue: [], ... } where each recipe is the
+// mapped match object { id, title, matchPercentage, onHand, missing, ... }
 const MEAL_PLAN_KEY = 'sprig_meal_plan_v1';
+// Checked-off shopping-list items, saved on the phone so they survive
+// leaving the tab. Shape: ["spinach", "garlic", ...] — lowercased names.
 const CHECKED_KEY = 'sprig_grocery_checked_v1';
 
+// Stores for the beta (Dorian, Nov 8) — replacing Figma's
+// FreshMart / GreenGrocer / Whole Foods. No prices yet: Dorian is
+// collecting real prices in-store at these four. No fake addresses,
+// distances or ratings either — those appear when real data lands.
 const STORES = [
   { name: "Tony's", badge: 'A', color: '#7A9A3A' },
   { name: 'Target', badge: 'B', color: '#E8C547' },
@@ -27,6 +43,11 @@ const STORES = [
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+// Display name for a counted shopping-list row, e.g. "2 oranges".
+// Deliberate deviation from Figma (Dorian, Nov 7): one row per
+// ingredient, with the count shown — not one row per recipe.
+// Simple plural: "2 Rices" would be wrong, but the backend's missing
+// names are mostly plural-friendly (Spinach, Garlic, Tomatoes, etc.).
 function displayName(name, count) {
   if (count <= 1) return name;
   if (name.toLowerCase().endsWith('s')) return `${count} ${name}`;
@@ -40,6 +61,9 @@ export default function GroceryScreen({ navigation }) {
   const [selectedStore, setSelectedStore] = useState("Tony's");
   const [checked, setChecked] = useState([]);
 
+  // Load the plan and the check-offs together, in one go.
+  // Runs on every tab focus (useFocusEffect below), so adding a recipe
+  // on the Recipes tab shows up here without a reload.
   const loadAll = async () => {
     try {
       setLoading(true);
@@ -61,6 +85,9 @@ export default function GroceryScreen({ navigation }) {
     }, [])
   );
 
+  // Remove a recipe from one day's plan. Re-reads the plan from storage
+  // first (instead of trusting state) so a change made elsewhere in
+  // the same session cannot be overwritten.
   const removeFromPlan = async (recipeId, day) => {
     try {
       const raw = await AsyncStorage.getItem(MEAL_PLAN_KEY);
@@ -71,6 +98,8 @@ export default function GroceryScreen({ navigation }) {
     } catch (e) {}
   };
 
+  // Toggle a shopping-list check-off and save it straight away,
+  // so it persists if the user leaves the tab or restarts the app.
   const toggleChecked = async (key) => {
     const next = checked.includes(key)
       ? checked.filter((k) => k !== key)
@@ -89,9 +118,13 @@ export default function GroceryScreen({ navigation }) {
     );
   }
 
+  // All planned recipes across the whole week, in day order.
   const allPlanned = DAYS.flatMap((day) => plan[day] || []);
   const dayMeals = plan[selectedDay] || [];
 
+  // Shopping list: missing items for PLANNED meals only, combined
+  // across the whole week and counted. The key is lowercased so
+  // "Spinach" and "spinach" count as one ingredient. Sorted A–Z.
   const counts = {};
   allPlanned.forEach((r) => {
     (r.missing || []).forEach((name) => {
@@ -105,9 +138,11 @@ export default function GroceryScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.list}>
+        {/* 1. Header — Figma: "Weekly Schedule", not "Grocery" (nav header has that) */}
         <Text style={styles.heading}>Weekly Schedule</Text>
         <Text style={styles.subtitle}>Ingredients needed each day</Text>
 
+        {/* 2. 7-day strip — number under a day = meals planned that day, "—" if none */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayStrip}>
           {DAYS.map((day) => {
             const count = (plan[day] || []).length;
@@ -124,6 +159,7 @@ export default function GroceryScreen({ navigation }) {
           })}
         </ScrollView>
 
+        {/* "[Day]'s Meals" — planned recipes for the selected day, or Figma empty state */}
         <Text style={styles.sectionTitle}>{selectedDay}'s Meals</Text>
         {dayMeals.length === 0 ? (
           <View style={styles.emptyCard}>
@@ -153,6 +189,8 @@ export default function GroceryScreen({ navigation }) {
           ))
         )}
 
+        {/* 3. Shopping List — two different empty states on purpose:
+            no plan at all vs. a plan with nothing missing. */}
         <Text style={styles.sectionTitle}>Shopping List</Text>
         {allPlanned.length === 0 ? (
           <View style={styles.card}>
@@ -193,6 +231,7 @@ export default function GroceryScreen({ navigation }) {
           </>
         )}
 
+        {/* 4. Choose a Store — tap a card to select it; no prices yet (see STORES above) */}
         <Text style={styles.sectionTitle}>Choose a Store</Text>
         <Text style={styles.note}>Prices coming soon — Dorian is collecting them in-store.</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontal}>
@@ -212,6 +251,7 @@ export default function GroceryScreen({ navigation }) {
           ))}
         </ScrollView>
 
+        {/* 5. Allergy reminder — exact Figma wording, do not paraphrase */}
         <View style={styles.allergyCard}>
           <Text style={styles.allergyText}>
             ⚠️ Allergy reminder: Always verify ingredient labels at the store. Prices and availability may vary. Sprig is not liable for pricing discrepancies or allergen content in purchased items.

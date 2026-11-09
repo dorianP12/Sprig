@@ -1,5 +1,12 @@
-// ForYouScreen.js — v2
-// Removed in-screen "For You" title, added banner image at top
+// ForYouScreen.js — v2, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only.
+// For You = personalized recipe matches, sorted best-first.
+// 1. Banner image at the top (no in-screen "For You" title — the
+//    nav header already says it)
+// 2. BEST MATCH featured card — the top match, highlighted
+// 3. "More for you" — the rest, in match order
+// Same backend call as Recipes / Home (GET /api/recipes/matches),
+// but view-only here: no "+ Add to Plan" — that lives on Recipes.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -14,9 +21,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 
+// 10.0.2.2 routes directly to the host machine's localhost from the
+// Android emulator — same as every other screen that calls the backend.
 const API_URL = 'http://10.0.2.2:8000/api/recipes/matches';
 
-// Banner image for the For You tab — remote for now, swap later if you want
+// Banner image for the For You tab — Unsplash stock photo, remote
+// for now. Not a photo of any recipe in the list; swap later if
+// you want a local asset or the featured recipe's photo.
 const BANNER_IMAGE =
   'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80';
 
@@ -25,6 +36,11 @@ export default function ForYouScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Ask the backend which recipes match the SAVED inventory.
+  // Pasha's endpoint is a GET (it reads the database itself) and returns
+  // a bare list using recipeID / recipeTitle, so translate those field
+  // names into the id / title shape the cards render. Match % is
+  // calculated server-side — this screen only sorts and displays it.
   const fetchMatches = async () => {
     try {
       setLoading(true);
@@ -45,6 +61,7 @@ export default function ForYouScreen() {
         missing: r.missing || [],
       }));
 
+      // Best match first, ties A–Z by title — same order as Home.
       mapped.sort((a, b) => {
         if (b.matchPercentage !== a.matchPercentage) {
           return b.matchPercentage - a.matchPercentage;
@@ -60,6 +77,8 @@ export default function ForYouScreen() {
     }
   };
 
+  // Refetch every time the tab gains focus, so matches stay fresh
+  // after ingredients are added on the Inventory tab.
   useFocusEffect(
     useCallback(() => {
       fetchMatches();
@@ -74,6 +93,8 @@ export default function ForYouScreen() {
     );
   }
 
+  // Error screen, centred, with Retry — fetchMatches sets loading
+  // itself, so Retry can call it directly.
   if (error) {
     return (
       <SafeAreaView style={[styles.container, styles.center]}>
@@ -85,6 +106,8 @@ export default function ForYouScreen() {
     );
   }
 
+  // Empty state — backend returned no matches (e.g. pantry is empty
+  // or nothing matches what is on hand).
   if (recipes.length === 0) {
     return (
       <SafeAreaView style={[styles.container, styles.center]}>
@@ -93,6 +116,9 @@ export default function ForYouScreen() {
     );
   }
 
+  // After the sort above, recipes[0] is the best match. It gets its
+  // own featured card; the rest render in the FlatList below, so the
+  // top recipe is never shown twice.
   const featured = recipes[0];
   const rest = recipes.slice(1);
 
@@ -116,6 +142,8 @@ export default function ForYouScreen() {
                 <Text style={styles.cardTitle}>
                   {featured.title} ({featured.matchPercentage}% Match)
                 </Text>
+                {/* prepTime is shown as-is (e.g. "30"), with no "min"
+                    label — Recipes and Home add "mins" to theirs. */}
                 <Text style={styles.cardDetail}>
                   {featured.prepTime} · {featured.difficulty}
                 </Text>

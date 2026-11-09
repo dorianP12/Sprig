@@ -1,6 +1,14 @@
-// screens/InventoryScreen.js — Nov 8 2026, branch dorian-loading-states, v3
-// If the backend is down, show a full error screen with Retry —
-// do NOT quietly keep showing the sample pantry.
+// screens/InventoryScreen.js — Nov 8 2026, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only.
+// Inventory = the pantry: what the user has on hand.
+// 1. List ingredients from GET /api/inventory (live backend data)
+// 2. Add an ingredient via POST /api/test-ingredient, with an
+//    optional "Expires in ___ days" — expiry is stored on the phone
+//    until Shane's backend expiry field lands (see EXPIRY_KEY)
+// 3. Remove an ingredient via DELETE /api/inventory/{id}
+// 4. If the backend is down, show a full error screen with Retry —
+//    do NOT quietly keep showing the sample pantry (that was the
+//    old bug, fixed Nov 8). Pantry starts as [] on purpose.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -16,11 +24,25 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// 10.0.2.2 routes directly to the host machine's localhost from the
+// Android emulator — same as every other screen that calls the backend.
 const API_BASE = 'http://10.0.2.2:8000';
+// POST /api/test-ingredient is the backend's add-ingredient route
+// (the name is Pasha's — it is not a test, it really adds the item).
 const TEST_INGREDIENT_URL = `${API_BASE}/api/test-ingredient`;
+// GET /api/inventory lists the pantry; DELETE /api/inventory/{id}
+// removes one item. The DELETE endpoint returns HTTP 500 as of
+// Nov 8 — Pasha's bug, not front-end. See handleRemoveItem.
 const INVENTORY_URL = `${API_BASE}/api/inventory`;
+// Local expiry dates, saved on the phone. Shape: { "garlic": "2026-11-13" }
+// (lowercased name -> YYYY-MM-DD). Temporary: when Shane adds an
+// expiry field to the backend (due Mon/Tue Nov 9–10), fetchInventory
+// already reads row.expiryDate / row.expiresOn, so the local map
+// stops being needed for new items.
 const EXPIRY_KEY = 'sprig_inventory_expiry_v1';
 
+// Whole days from today until dateStr ("YYYY-MM-DD").
+// Both dates are set to midnight first, so "tomorrow" is 1, not 0.9.
 function daysUntil(dateStr) {
   if (!dateStr) return null;
   const today = new Date();
@@ -30,6 +52,7 @@ function daysUntil(dateStr) {
   return Math.round(ms / (1000 * 60 * 60 * 24));
 }
 
+// Human label for an expiry date, e.g. "Expires in 5 days".
 function expiryLabel(dateStr) {
   const d = daysUntil(dateStr);
   if (d === null) return 'Expiry not set';
@@ -40,15 +63,22 @@ function expiryLabel(dateStr) {
 }
 
 export default function InventoryScreen() {
+  // Starts empty on purpose — no sample pantry. If the backend
+  // fails, the error screen shows instead of fake data.
   const [pantry, setPantry] = useState([]);
   const [inputItem, setInputItem] = useState('');
   const [inputDays, setInputDays] = useState('');
   const [expiryMap, setExpiryMap] = useState({});
+  // loading = an Add is in progress (button shows a spinner).
   const [loading, setLoading] = useState(false);
+  // initialLoading = the first pantry fetch is in progress.
+  // Kept separate so Retry can re-show the spinner.
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  // Last backend result, shown in the "API Integration Status" card.
   const [backendFeedback, setBackendFeedback] = useState('Backend idle.');
 
+  // Load the local expiry map from the phone.
   const loadExpiryMap = async () => {
     try {
       const raw = await AsyncStorage.getItem(EXPIRY_KEY);
@@ -56,6 +86,10 @@ export default function InventoryScreen() {
     } catch (e) {}
   };
 
+  // Fetch the pantry from the backend and translate the backend's
+  // field names (inventoryID / ingredientName / unitOfMeasure) into
+  // the id / name / unit shape this screen renders. Reads
+  // row.expiryDate or row.expiresOn if the backend sends one.
   const fetchInventory = async () => {
     try {
       setLoadError(null);
@@ -79,6 +113,8 @@ export default function InventoryScreen() {
     }
   };
 
+  // Refetch every time the tab gains focus, so the pantry stays fresh
+  // after ingredients are added or removed.
   useFocusEffect(
     useCallback(() => {
       loadExpiryMap();
@@ -86,6 +122,10 @@ export default function InventoryScreen() {
     }, [])
   );
 
+  // Add an ingredient: POST to the backend, then — only if the user
+  // typed a number of days — save its expiry date on the phone
+  // (the backend has no expiry field yet). Clears the inputs and
+  // refetches the pantry so the new item shows up.
   const handleAddItem = async () => {
     if (!inputItem.trim()) return;
     const itemName = inputItem.trim();
@@ -121,6 +161,11 @@ export default function InventoryScreen() {
     }
   };
 
+  // Remove an ingredient: DELETE on the backend, and drop its local
+  // expiry date too so a later item with the same name does not
+  // inherit a stale date. If the DELETE fails, the item stays and
+  // the feedback says so — as of Nov 8 it fails with HTTP 500,
+  // which is Pasha's endpoint, not this screen.
   const handleRemoveItem = async (item) => {
     setBackendFeedback(`Removing ${item.name}...`);
     try {
@@ -151,6 +196,8 @@ export default function InventoryScreen() {
     );
   }
 
+  // Error screen, centred like Home / For You / Recipes. Retry sets
+  // initialLoading first, so the spinner shows while it tries again.
   if (loadError) {
     return (
       <SafeAreaView style={[styles.container, styles.center]}>
@@ -211,10 +258,13 @@ export default function InventoryScreen() {
         data={pantry}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => {
+          // Backend expiry wins if the backend sends one; otherwise
+          // use the local date saved when the item was added.
           const localDate = expiryMap[item.name.toLowerCase()];
           const dateStr = item.expiryDate || localDate || null;
           const d = daysUntil(dateStr);
           const expired = d !== null && d < 0;
+          // "Soon" = 0–2 days left, shown in yellow.
           const soon = d !== null && d >= 0 && d <= 2;
           return (
             <View style={styles.card}>
