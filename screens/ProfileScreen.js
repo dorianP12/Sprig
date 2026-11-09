@@ -1,5 +1,12 @@
-// ProfileScreen.js — Profile / Settings
-// Saves on this device with AsyncStorage, key sprig_profile_v1
+// ProfileScreen.js — Profile / Settings, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — comments only, plus two dead styles
+// removed (resetButton / resetText — leftover from the "Reset to
+// Figma defaults" button, removed Nov 8; nothing uses them now).
+// No behaviour changed.
+// Profile = display name, avatar emoji, and daily macro goals.
+// Saved on this device only (AsyncStorage) — there is no account
+// or backend yet. Home reads this profile for its greeting and
+// macro goals (see PROFILE_KEY, exported below).
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -13,26 +20,39 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// Shared with HomeScreen — keep this exact string in both files.
+// Shape: { name, avatar, goals: { protein, carbs, fat, calories } }
 export const PROFILE_KEY = 'sprig_profile_v1';
 
+// Used when nothing is saved yet, and as the fallback for any
+// field that is missing or invalid when saving.
 export const DEFAULT_PROFILE = {
   name: 'Dorian',
   avatar: '🧑‍🍳',
   goals: { protein: 130, carbs: 250, fat: 65, calories: 2100 },
 };
 
+// Avatar choices — emoji only, no image upload yet.
 const AVATARS = ['🧑‍🍳', '👩‍🍳', '👨‍🍳', '🧑‍🌾', '👩‍🌾', '🥑', '🌿', '🍳'];
 
 export default function ProfileScreen({ navigation }) {
   const [name, setName] = useState(DEFAULT_PROFILE.name);
   const [avatar, setAvatar] = useState(DEFAULT_PROFILE.avatar);
+  // Goal inputs are kept as strings because TextInput values are
+  // strings; save() turns them into numbers (see below).
   const [protein, setProtein] = useState(String(DEFAULT_PROFILE.goals.protein));
   const [carbs, setCarbs] = useState(String(DEFAULT_PROFILE.goals.carbs));
   const [fat, setFat] = useState(String(DEFAULT_PROFILE.goals.fat));
   const [calories, setCalories] = useState(String(DEFAULT_PROFILE.goals.calories));
   const [saved, setSaved] = useState(false);
+  // Gate: do not render the form until the saved profile has loaded,
+  // so the defaults do not flash on screen first and then switch.
   const [loaded, setLoaded] = useState(false);
 
+  // Load the saved profile once, when the screen mounts. Any field
+  // that is missing falls back to its default (??, not ||, so a
+  // saved 0 would not be replaced — 0 is not a useful goal here,
+  // but the fallback is explicit either way).
   useEffect(() => {
     const load = async () => {
       try {
@@ -56,6 +76,11 @@ export default function ProfileScreen({ navigation }) {
     load();
   }, []);
 
+  // Save the profile to the phone, then go back. An empty or
+  // non-numeric goal falls back to its default (parseInt || default).
+  // A blank name falls back to the default name. Note: goBack() runs
+  // right after setSaved(true), so the "Saved ✓" text below is
+  // rarely seen — it only shows if this screen stays mounted.
   const save = async () => {
     const goals = {
       protein: parseInt(protein, 10) || DEFAULT_PROFILE.goals.protein,
@@ -79,6 +104,7 @@ export default function ProfileScreen({ navigation }) {
           Saved on this device. When accounts arrive, these will move to your account.
         </Text>
 
+        {/* Display name — shown in Home's greeting ("Good evening, Dorian") */}
         <Text style={styles.label}>Display name</Text>
         <TextInput
           style={styles.input}
@@ -88,6 +114,7 @@ export default function ProfileScreen({ navigation }) {
           placeholderTextColor="#9a9a8a"
         />
 
+        {/* Avatar — emoji picker, tap to select; also shown on Home */}
         <Text style={styles.label}>Avatar</Text>
         <View style={styles.avatarRow}>
           {AVATARS.map((a) => (
@@ -101,6 +128,7 @@ export default function ProfileScreen({ navigation }) {
           ))}
         </View>
 
+        {/* Daily macro goals — these are the goals Home's rings compare against */}
         <Text style={styles.label}>Daily macro goals</Text>
         <View style={styles.goalRow}>
           <Text style={styles.goalLabel}>Protein (g)</Text>
@@ -145,6 +173,4 @@ const styles = StyleSheet.create({
   saveButton: { backgroundColor: '#7A9A3A', borderRadius: 8, paddingVertical: 12, alignItems: 'center', marginTop: 16 },
   saveText: { color: '#181A0C', fontWeight: '700', fontSize: 15 },
   savedText: { color: '#A8D08D', textAlign: 'center', marginTop: 8 },
-  resetButton: { paddingVertical: 12, alignItems: 'center', marginTop: 8 },
-  resetText: { color: '#A8D08D', fontSize: 13 },
 });

@@ -1,7 +1,13 @@
-// HomeScreen.js — v2, Figma blueprint rebuild
-// 1 Header, 2 Pantry pills, 3 Today's Macros, 4 What Are Macros?,
-// 5 AI Meals for Tonight, 6 Weekly Grocery Deals, 7 Meal Prep, 8 Reduce Food Waste.
-// Live where backend has it, SAMPLE where it doesn't — marked in comments.
+// screens/HomeScreen.js — v2, Figma blueprint rebuild, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only
+// (plus tidied indentation in the profile-load block — same code).
+// Home = the dashboard, 8 sections in Figma order:
+// 1 Header (greeting + avatar), 2 Pantry pills, 3 Today's Macros,
+// 4 What Are Macros?, 5 AI Meals for Tonight, 6 Weekly Grocery Deals,
+// 7 Meal Prep, 8 Reduce Food Waste.
+// LIVE where the backend has it, SAMPLE where it doesn't — every
+// sample is marked in a comment below, so the walkthrough can say
+// plainly which numbers are real and which are placeholders.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -21,7 +27,7 @@ import { PROFILE_KEY, DEFAULT_PROFILE } from './ProfileScreen';
 const INVENTORY_URL = 'http://10.0.2.2:8000/api/inventory';
 const MATCHES_URL = 'http://10.0.2.2:8000/api/recipes/matches';
 
-
+// Time-of-day greeting: morning / afternoon / evening.
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good morning';
@@ -29,9 +35,14 @@ function getGreeting() {
   return 'Good evening';
 }
 
+// Default daily macro goals (Profile can change these — see fetchHome).
 const MACRO_GOALS = { protein: 130, carbs: 250, fat: 65, calories: 2100 };
+// SAMPLE starting point for "today so far" — not live, not from the
+// backend. Add to Macros (below) adds sample nutrition on top of this.
 const MACRO_START = { protein: 82, carbs: 165, fat: 44, calories: 1380 };
 
+// Static explainer content for the "What Are Macros?" accordion.
+// Educational text, not user data — no backend call needed.
 const MACRO_INFO = [
   {
     key: 'protein',
@@ -65,12 +76,16 @@ const MACRO_INFO = [
   },
 ];
 
-// SAMPLE calories/macros per live recipe — backend returns none yet.
+// SAMPLE calories/macros per live recipe — the backend returns none yet
+// (Shane adds calories/macros per recipe Mon/Tue Nov 9–10; swap this
+// map for live data then). Images are Unsplash stock photos, not
+// recipe photos from the backend.
 const SAMPLE_NUTRITION = {
   'Chicken and Rice': { calories: 520, protein: 42, carbs: 55, fat: 14, image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80' },
   'Tomato Pasta': { calories: 480, protein: 16, carbs: 68, fat: 16, image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=600&q=80' },
   'Vegetable Omelet': { calories: 310, protein: 22, carbs: 8, fat: 21, image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80' },
 };
+// Used for any recipe not in SAMPLE_NUTRITION above.
 const FALLBACK_NUTRITION = { calories: 380, protein: 20, carbs: 30, fat: 18, image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80' };
 
 export default function HomeScreen({ navigation }) {
@@ -82,24 +97,31 @@ export default function HomeScreen({ navigation }) {
   const [showMacroDetails, setShowMacroDetails] = useState(false);
   const [showMacrosExplainer, setShowMacrosExplainer] = useState(true);
   const [expandedMacro, setExpandedMacro] = useState(null);
+  // Recipe ids already added to Today's Macros this session — guards
+  // addToMacros so one recipe cannot be counted twice.
   const [addedIds, setAddedIds] = useState([]);
+  // Profile name / avatar / goals, loaded from the phone (Profile tab).
+  // The greeting shows the account user's name, never a hardcoded one.
   const [userName, setUserName] = useState(DEFAULT_PROFILE.name);
   const [avatar, setAvatar] = useState(DEFAULT_PROFILE.avatar);
   const [macroGoals, setMacroGoals] = useState (MACRO_GOALS);
 
+  // Load Home: profile first (name/avatar/goals from the phone),
+  // then pantry + recipe matches from the backend in parallel.
+  // Matches are sorted best-first, ties A–Z by title.
   const fetchHome = async () => {
     try {
       setLoading(true);
       setError(null);
       try {
-  const raw = await AsyncStorage.getItem(PROFILE_KEY);
-  if (raw) {
-    const prof = JSON.parse(raw);
-    if (prof.name) setUserName(prof.name);
-    if (prof.avatar) setAvatar(prof.avatar);
-    if (prof.goals) setMacroGoals(prof.goals);
-  }
-} catch (e) {}
+        const raw = await AsyncStorage.getItem(PROFILE_KEY);
+        if (raw) {
+          const prof = JSON.parse(raw);
+          if (prof.name) setUserName(prof.name);
+          if (prof.avatar) setAvatar(prof.avatar);
+          if (prof.goals) setMacroGoals(prof.goals);
+        }
+      } catch (e) {}
       const [invRes, matchRes] = await Promise.all([
         fetch(INVENTORY_URL),
         fetch(MATCHES_URL),
@@ -139,12 +161,17 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
+  // Refetch every time Home gains focus, so the pantry count and
+  // matches stay fresh after Inventory changes.
   useFocusEffect(
     useCallback(() => {
       fetchHome();
     }, [])
   );
 
+  // "+ Add to Macros": add this recipe's SAMPLE nutrition to Today's
+  // Macros, once per recipe per session (addedIds guard). Not saved
+  // to the phone — leaving Home and coming back resets to MACRO_START.
   const addToMacros = (recipe) => {
     if (addedIds.includes(recipe.id)) return;
     const n = SAMPLE_NUTRITION[recipe.title] || FALLBACK_NUTRITION;
@@ -165,6 +192,8 @@ export default function HomeScreen({ navigation }) {
     );
   }
 
+  // Error screen, centred, with Retry — fetchHome sets loading itself,
+  // so Retry can call it directly.
   if (error) {
     return (
       <SafeAreaView style={[styles.container, styles.center]}>
@@ -182,12 +211,14 @@ export default function HomeScreen({ navigation }) {
     { key: 'fat', emoji: '🥑', label: 'Fat', value: macros.fat, goal: macroGoals.fat, unit: 'g', color: '#E67E22' },
     { key: 'calories', emoji: '🔥', label: 'Calories', value: macros.calories, goal: macroGoals.calories, unit: '', color: '#A8D08D' },
   ];
+  // Progress ring / bar %, capped at 100 so going over goal does not overflow.
   const pct = (row) => Math.min(100, Math.round((row.value / row.goal) * 100));
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.list}>
+        {/* 1. Header — greeting uses the profile name; avatar opens Profile */}
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.logo}>🌿 Sprig</Text>
@@ -200,6 +231,9 @@ export default function HomeScreen({ navigation }) {
 </TouchableOpacity>
         </View>
 
+        {/* 2. Pantry pills — left pill is LIVE (pantry count). Right pill
+            is SAMPLE: "Expiring Soon: 3" is hardcoded, not counted
+            from the pantry's expiry dates yet. */}
         <View style={styles.pillRow}>
           <TouchableOpacity style={styles.pill} onPress={() => navigation?.navigate('Inventory')}>
             <Text style={styles.pillText}>🟢 Pantry: {pantry.length} items</Text>
@@ -209,6 +243,8 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
+        {/* 3. Today's Macros — rings, with a Details toggle for the bars.
+            Values start from MACRO_START (sample) plus Add to Macros. */}
         <View style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.cardHeading}>Today's Macros</Text>
@@ -252,6 +288,7 @@ export default function HomeScreen({ navigation }) {
             ))}
         </View>
 
+        {/* 4. What Are Macros? — static explainer, one accordion per macro */}
         <View style={styles.rowBetween}>
           <Text style={styles.sectionTitle}>What Are Macros?</Text>
           <TouchableOpacity style={styles.learnPill} onPress={() => setShowMacrosExplainer((v) => !v)}>
@@ -295,6 +332,8 @@ export default function HomeScreen({ navigation }) {
           </View>
         )}
 
+        {/* 5. AI Meals for Tonight — live matches (best first), but
+            calories shown are SAMPLE_NUTRITION, not backend data. */}
         <View style={styles.rowBetween}>
           <Text style={styles.sectionTitle}>AI Meals for Tonight</Text>
           <TouchableOpacity onPress={() => navigation?.navigate('Recipes')}>
@@ -324,6 +363,9 @@ export default function HomeScreen({ navigation }) {
           })}
         </ScrollView>
 
+        {/* 6. Weekly Grocery Deals — SAMPLE: "$8.40 potential savings"
+            is hardcoded, not calculated from missing
+            ingredients or real store prices. Button opens Grocery. */}
         <Text style={styles.eyebrow}>THIS WEEK</Text>
         <View style={styles.dealsCard}>
           <Text style={styles.dealsHeading}>Weekly Grocery Deals 🏷️</Text>
@@ -339,6 +381,9 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
 
+        {/* 7. This Week's Meal Prep — Figma empty state only. It does
+            NOT read the meal plan yet (Grocery does), so it still says
+            "No meals planned yet" even when Mon has a meal planned. */}
         <View style={styles.rowBetween}>
           <Text style={styles.sectionTitle}>This Week's Meal Prep</Text>
           <TouchableOpacity onPress={() => navigation?.navigate('Grocery')}>
@@ -354,6 +399,8 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.emptyText}>No meals planned yet — tap to start your week</Text>
         </TouchableOpacity>
 
+        {/* 8. Reduce Food Waste — SAMPLE static cards (eggs / broccoli),
+            not derived from the pantry or expiry dates. */}
         <Text style={styles.sectionTitle}>Reduce Food Waste</Text>
         <View style={styles.wasteRow}>
           <View style={styles.wasteCard}>

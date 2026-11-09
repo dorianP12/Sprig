@@ -1,6 +1,12 @@
-// screens/RecipesScreen.js — Nov 8 2026, branch dorian-meal-plan
-// Adds "+ Add to Plan" to each recipe card.
-// Tap it, pick a day Mon–Sun, saves to AsyncStorage (sprig_meal_plan_v1).
+// screens/RecipesScreen.js — Nov 8 2026, branch dorian-comment-pass
+// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only
+// (plus tidied indentation in the error block — same code, same order).
+// Recipes = live recipe matches + "+ Add to Plan" (meal planner).
+// 1. Fetch GET /api/recipes/matches — match % is calculated server-side
+// 2. Each card shows match %, prep, on-hand / missing ingredients
+// 3. "+ Add to Plan" picks a day Mon–Sun and saves the recipe to the
+//    meal plan on the phone — Grocery reads that same plan.
+// 4. Error screen is centred, with a Retry button (see Home / For You).
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -15,9 +21,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// 10.0.2.2 routes directly to the host machine's localhost from the
+// Android emulator — same as every other screen that calls the backend.
 const API_BASE = 'http://10.0.2.2:8000';
 const MATCHES_URL = `${API_BASE}/api/recipes/matches`;
 
+// Same key GroceryScreen reads — keep this exact string in both files.
+// Shape: { Mon: [recipe, ...], Tue: [], ... } where each recipe is the
+// mapped match object below, saved whole so Grocery can use its
+// missing / onHand lists without fetching matches again.
 export const MEAL_PLAN_KEY = 'sprig_meal_plan_v1';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -25,10 +37,18 @@ export default function RecipesScreen() {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Which recipe's day picker is open (recipe id, or null if none).
+  // Only one picker is open at a time.
   const [pickerFor, setPickerFor] = useState(null);
+  // The saved meal plan, loaded so cards can show "Planned: Mon".
   const [plan, setPlan] = useState({});
+  // Last add, for the "Added: Chicken and Rice → Mon ✓" message at the top.
   const [lastAdded, setLastAdded] = useState(null);
 
+  // Ask the backend which recipes match the SAVED inventory.
+  // Pasha's endpoint is a GET (it reads the database itself) and returns
+  // a bare list using recipeID / recipeTitle, so translate those field
+  // names into the id / title shape the recipe cards render.
   const fetchRecipes = async () => {
     try {
       const response = await fetch(MATCHES_URL);
@@ -54,6 +74,8 @@ export default function RecipesScreen() {
     }
   };
 
+  // Load the saved meal plan from the phone, so "Planned:" labels
+  // are correct when the tab opens.
   const loadPlan = async () => {
     try {
       const raw = await AsyncStorage.getItem(MEAL_PLAN_KEY);
@@ -61,6 +83,8 @@ export default function RecipesScreen() {
     } catch (e) {}
   };
 
+  // Refetch every time the tab gains focus, so matches stay fresh
+  // after ingredients are added on the Inventory tab.
   useFocusEffect(
     useCallback(() => {
       fetchRecipes();
@@ -68,6 +92,8 @@ export default function RecipesScreen() {
     }, [])
   );
 
+  // Which days is this recipe already planned on?
+  // Used to show "Planned: Mon, Wed" on the card.
   const plannedDaysFor = (recipeId) => {
     const days = [];
     DAYS.forEach((day) => {
@@ -77,6 +103,11 @@ export default function RecipesScreen() {
     return days;
   };
 
+  // Add a recipe to one day's plan. Re-reads the plan from storage
+  // first (instead of trusting state) so a change made elsewhere in
+  // the same session cannot be overwritten. Does not add the same
+  // recipe twice on the same day. Saves the whole recipe object,
+  // so Grocery can build its shopping list from the plan alone.
   const addToPlan = async (recipe, day) => {
     try {
       const raw = await AsyncStorage.getItem(MEAL_PLAN_KEY);
@@ -104,24 +135,26 @@ export default function RecipesScreen() {
     );
   }
 
+  // Error screen, centred like Home / For You. Retry sets loading
+  // first, so the spinner shows while it tries again.
   if (error) {
-  return (
-    <SafeAreaView style={[styles.container, styles.center]}>
-      <Text style={styles.title}>Recipes</Text>
-      <Text style={styles.error}>{error}</Text>
-      <Text style={styles.note}>Is the backend running?</Text>
-      <TouchableOpacity
-        style={styles.retryButton}
-        onPress={() => {
-          setLoading(true);
-          fetchRecipes();
-        }}
-      >
-        <Text style={styles.retryText}>Retry</Text>
-      </TouchableOpacity>
-    </SafeAreaView>
-  );
-}
+    return (
+      <SafeAreaView style={[styles.container, styles.center]}>
+        <Text style={styles.title}>Recipes</Text>
+        <Text style={styles.error}>{error}</Text>
+        <Text style={styles.note}>Is the backend running?</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => {
+            setLoading(true);
+            fetchRecipes();
+          }}
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -152,6 +185,7 @@ export default function RecipesScreen() {
               {plannedDays.length > 0 && (
                 <Text style={styles.plannedText}>Planned: {plannedDays.join(', ')}</Text>
               )}
+              {/* Day picker replaces the "+ Add to Plan" button while open */}
               {pickerFor === item.id ? (
                 <View style={styles.dayPicker}>
                   <Text style={styles.dayPickerLabel}>Add to which day?</Text>
@@ -222,23 +256,22 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   center: {
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: 16,
-},
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
   retryButton: {
-  backgroundColor: '#7A9A3A',
-  paddingHorizontal: 18,
-  paddingVertical: 10,
-  borderRadius: 8,
-  marginTop: 12,
-  alignSelf: 'center',
-},
-retryText: {
-  color: '#181A0C',
-  fontWeight: '700',
-},
-
+    backgroundColor: '#7A9A3A',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+    marginTop: 12,
+    alignSelf: 'center',
+  },
+  retryText: {
+    color: '#181A0C',
+    fontWeight: '700',
+  },
   card: {
     backgroundColor: '#222616',
     padding: 14,
