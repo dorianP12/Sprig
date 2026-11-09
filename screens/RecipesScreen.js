@@ -105,14 +105,23 @@ export default function RecipesScreen() {
   }
 
   if (error) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Recipes</Text>
-        <Text style={styles.error}>{error}</Text>
-        <Text style={styles.note}>Is the backend running?</Text>
-      </SafeAreaView>
-    );
-  }
+  return (
+    <SafeAreaView style={[styles.container, styles.center]}>
+      <Text style={styles.title}>Recipes</Text>
+      <Text style={styles.error}>{error}</Text>
+      <Text style={styles.note}>Is the backend running?</Text>
+      <TouchableOpacity
+        style={styles.retryButton}
+        onPress={() => {
+          setLoading(true);
+          fetchRecipes();
+        }}
+      >
+        <Text style={styles.retryText}>Retry</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
+  );
+}
 
   return (
     <SafeAreaView style={styles.container}>
@@ -212,6 +221,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginBottom: 8,
   },
+  center: {
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: 16,
+},
+  retryButton: {
+  backgroundColor: '#7A9A3A',
+  paddingHorizontal: 18,
+  paddingVertical: 10,
+  borderRadius: 8,
+  marginTop: 12,
+  alignSelf: 'center',
+},
+retryText: {
+  color: '#181A0C',
+  fontWeight: '700',
+},
+
   card: {
     backgroundColor: '#222616',
     padding: 14,
