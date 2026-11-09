@@ -69,17 +69,6 @@ export default function ProfileScreen({ navigation }) {
     navigation.goBack();
   };
 
-  const reset = async () => {
-    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(DEFAULT_PROFILE));
-    setName(DEFAULT_PROFILE.name);
-    setAvatar(DEFAULT_PROFILE.avatar);
-    setProtein(String(DEFAULT_PROFILE.goals.protein));
-    setCarbs(String(DEFAULT_PROFILE.goals.carbs));
-    setFat(String(DEFAULT_PROFILE.goals.fat));
-    setCalories(String(DEFAULT_PROFILE.goals.calories));
-    setSaved(true);
-  };
-
   if (!loaded) return <SafeAreaView style={styles.container} />;
 
   return (
@@ -134,10 +123,6 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
         {saved && <Text style={styles.savedText}>Saved ✓</Text>}
-
-        <TouchableOpacity style={styles.resetButton} onPress={reset}>
-          <Text style={styles.resetText}>Reset to Figma defaults</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
