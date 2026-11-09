@@ -1,7 +1,6 @@
-// screens/InventoryScreen.js — Nov 8 2026, branch dorian-inventory, v2
-// Dark theme, Add + optional expiry, Remove, "Expires in X days".
-// Expiry is saved on the phone until Shane's backend field lands Mon/Tue.
-// Remove tries DELETE /api/inventory/{id} — Pasha's DELETE still in progress.
+// screens/InventoryScreen.js — Nov 8 2026, branch dorian-loading-states, v3
+// If the backend is down, show a full error screen with Retry —
+// do NOT quietly keep showing the sample pantry.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -16,7 +15,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { INITIAL_PANTRY } from '../mockData';
 
 const API_BASE = 'http://10.0.2.2:8000';
 const TEST_INGREDIENT_URL = `${API_BASE}/api/test-ingredient`;
@@ -42,11 +40,13 @@ function expiryLabel(dateStr) {
 }
 
 export default function InventoryScreen() {
-  const [pantry, setPantry] = useState(INITIAL_PANTRY);
+  const [pantry, setPantry] = useState([]);
   const [inputItem, setInputItem] = useState('');
   const [inputDays, setInputDays] = useState('');
   const [expiryMap, setExpiryMap] = useState({});
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [backendFeedback, setBackendFeedback] = useState('Backend idle.');
 
   const loadExpiryMap = async () => {
@@ -58,6 +58,7 @@ export default function InventoryScreen() {
 
   const fetchInventory = async () => {
     try {
+      setLoadError(null);
       const response = await fetch(INVENTORY_URL);
       if (!response.ok) {
         throw new Error(`HTTP Error: ${response.status}`);
@@ -72,7 +73,9 @@ export default function InventoryScreen() {
       }));
       setPantry(items);
     } catch (error) {
-      setBackendFeedback(`Inventory load failed: ${error.message}`);
+      setLoadError(`Couldn't load inventory: ${error.message}`);
+    } finally {
+      setInitialLoading(false);
     }
   };
 
@@ -139,6 +142,32 @@ export default function InventoryScreen() {
       );
     }
   };
+
+  if (initialLoading) {
+    return (
+      <SafeAreaView style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color="#7A9A3A" />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <SafeAreaView style={[styles.container, styles.center]}>
+        <Text style={styles.errorText}>{loadError}</Text>
+        <Text style={styles.note}>Is the backend running?</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => {
+            setInitialLoading(true);
+            fetchInventory();
+          }}
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -216,6 +245,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 40,
   },
+  center: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
   title: {
     color: '#F0EDD8',
     fontSize: 28,
@@ -226,6 +260,12 @@ const styles = StyleSheet.create({
     color: '#7A9A3A',
     fontSize: 15,
     marginBottom: 12,
+  },
+  note: {
+    color: '#7A9A3A',
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 12,
   },
   feedbackCard: {
     backgroundColor: '#222616',
@@ -309,6 +349,23 @@ const styles = StyleSheet.create({
   removeText: {
     color: '#E57373',
     fontSize: 13,
+    fontWeight: '700',
+  },
+  errorText: {
+    fontSize: 14,
+    color: '#E57373',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  retryButton: {
+    backgroundColor: '#7A9A3A',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  retryText: {
+    color: '#181A0C',
     fontWeight: '700',
   },
 });
