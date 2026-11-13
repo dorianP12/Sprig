@@ -1,0 +1,1000 @@
+{
+  "sampleDate": "2026-11-13",
+  "notes": "Fictional USD prices and estimated nutrition totals for the full recipe. These values are for testing. StorePrice.expiryDate is the end date for a listed price.",
+  "IngredientCatalog": [
+    {
+      "name": "Tomatoes",
+      "category": "Produce"
+    },
+    {
+      "name": "Rice",
+      "category": "Grains"
+    },
+    {
+      "name": "Eggs",
+      "category": "Proteins"
+    },
+    {
+      "name": "Milk",
+      "category": "Dairy"
+    },
+    {
+      "name": "Chicken",
+      "category": "Proteins"
+    },
+    {
+      "name": "Broccoli",
+      "category": "Produce"
+    },
+    {
+      "name": "Onion",
+      "category": "Produce"
+    },
+    {
+      "name": "Pasta",
+      "category": "Grains"
+    },
+    {
+      "name": "Spinach",
+      "category": "Produce"
+    },
+    {
+      "name": "Olive Oil",
+      "category": "Pantry"
+    },
+    {
+      "name": "Carrots",
+      "category": "Produce"
+    },
+    {
+      "name": "Black Beans",
+      "category": "Pantry"
+    },
+    {
+      "name": "Bell Pepper",
+      "category": "Produce"
+    },
+    {
+      "name": "Bread",
+      "category": "Grains"
+    },
+    {
+      "name": "Tuna",
+      "category": "Proteins"
+    },
+    {
+      "name": "Greek Yogurt",
+      "category": "Dairy"
+    },
+    {
+      "name": "Banana",
+      "category": "Produce"
+    },
+    {
+      "name": "Oats",
+      "category": "Grains"
+    },
+    {
+      "name": "Potatoes",
+      "category": "Produce"
+    },
+    {
+      "name": "Cheddar Cheese",
+      "category": "Dairy"
+    }
+  ],
+  "Recipe": [
+    {
+      "recipeTitle": "Tomato Pasta",
+      "prepTime": 20,
+      "difficulty": "Easy",
+      "calories": 922,
+      "protein": 30.0,
+      "carbs": 160.0,
+      "fat": 18.0,
+      "ingredients": [
+        {
+          "name": "Tomatoes",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Pasta",
+          "requiredQuantity": 200,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Chicken and Rice",
+      "prepTime": 30,
+      "difficulty": "Medium",
+      "calories": 1230,
+      "protein": 82.0,
+      "carbs": 176.0,
+      "fat": 22.0,
+      "ingredients": [
+        {
+          "name": "Chicken",
+          "requiredQuantity": 250,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Rice",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Broccoli",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "head"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Vegetable Omelet",
+      "prepTime": 15,
+      "difficulty": "Easy",
+      "calories": 448,
+      "protein": 20.0,
+      "carbs": 20.0,
+      "fat": 32.0,
+      "ingredients": [
+        {
+          "name": "Eggs",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Spinach",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Milk",
+          "requiredQuantity": 100,
+          "unitOfMeasure": "millilitres"
+        },
+        {
+          "name": "Onion",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Chicken Pasta",
+      "prepTime": 25,
+      "difficulty": "Easy",
+      "calories": 862,
+      "protein": 58.0,
+      "carbs": 90.0,
+      "fat": 30.0,
+      "ingredients": [
+        {
+          "name": "Chicken",
+          "requiredQuantity": 150,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Pasta",
+          "requiredQuantity": 100,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Tomatoes",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Vegetable Rice",
+      "prepTime": 25,
+      "difficulty": "Easy",
+      "calories": 914,
+      "protein": 18.0,
+      "carbs": 170.0,
+      "fat": 18.0,
+      "ingredients": [
+        {
+          "name": "Rice",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Broccoli",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "head"
+        },
+        {
+          "name": "Carrots",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Bean and Rice Bowl",
+      "prepTime": 20,
+      "difficulty": "Easy",
+      "calories": 794,
+      "protein": 26.0,
+      "carbs": 132.0,
+      "fat": 18.0,
+      "ingredients": [
+        {
+          "name": "Black Beans",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Rice",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Tomatoes",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Bell Pepper",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "tablespoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Tuna Sandwich",
+      "prepTime": 10,
+      "difficulty": "Easy",
+      "calories": 377,
+      "protein": 38.0,
+      "carbs": 36.0,
+      "fat": 9.0,
+      "ingredients": [
+        {
+          "name": "Bread",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "slices"
+        },
+        {
+          "name": "Tuna",
+          "requiredQuantity": 120,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Onion",
+          "requiredQuantity": 0.25,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Greek Yogurt",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "tablespoons"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Yogurt and Banana Bowl",
+      "prepTime": 5,
+      "difficulty": "Easy",
+      "calories": 424,
+      "protein": 26.0,
+      "carbs": 62.0,
+      "fat": 8.0,
+      "ingredients": [
+        {
+          "name": "Greek Yogurt",
+          "requiredQuantity": 200,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Banana",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Oats",
+          "requiredQuantity": 40,
+          "unitOfMeasure": "grams"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Baked Potato with Cheese",
+      "prepTime": 45,
+      "difficulty": "Easy",
+      "calories": 620,
+      "protein": 22.0,
+      "carbs": 70.0,
+      "fat": 28.0,
+      "ingredients": [
+        {
+          "name": "Potatoes",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Cheddar Cheese",
+          "requiredQuantity": 40,
+          "unitOfMeasure": "grams"
+        },
+        {
+          "name": "Milk",
+          "requiredQuantity": 30,
+          "unitOfMeasure": "millilitres"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "teaspoon"
+        }
+      ]
+    },
+    {
+      "recipeTitle": "Egg and Spinach Toast",
+      "prepTime": 15,
+      "difficulty": "Easy",
+      "calories": 473,
+      "protein": 24.0,
+      "carbs": 38.0,
+      "fat": 25.0,
+      "ingredients": [
+        {
+          "name": "Eggs",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "item"
+        },
+        {
+          "name": "Spinach",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "cup"
+        },
+        {
+          "name": "Bread",
+          "requiredQuantity": 2,
+          "unitOfMeasure": "slices"
+        },
+        {
+          "name": "Olive Oil",
+          "requiredQuantity": 1,
+          "unitOfMeasure": "teaspoon"
+        }
+      ]
+    }
+  ],
+  "StorePrice": [
+    {
+      "ingredientName": "Tomatoes",
+      "storeName": "Budget Foods",
+      "price": 0.99,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-10",
+      "expiryDate": "2026-11-12"
+    },
+    {
+      "ingredientName": "Tomatoes",
+      "storeName": "Fresh Basket",
+      "price": 2.14,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Tomatoes",
+      "storeName": "Corner Market",
+      "price": 2.54,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Rice",
+      "storeName": "Budget Foods",
+      "price": 1.49,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Rice",
+      "storeName": "Fresh Basket",
+      "price": 1.84,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Rice",
+      "storeName": "Corner Market",
+      "price": 2.24,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Eggs",
+      "storeName": "Budget Foods",
+      "price": 3.29,
+      "packageQuantity": 12,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Eggs",
+      "storeName": "Fresh Basket",
+      "price": 3.64,
+      "packageQuantity": 12,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Eggs",
+      "storeName": "Corner Market",
+      "price": 4.04,
+      "packageQuantity": 12,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Milk",
+      "storeName": "Budget Foods",
+      "price": 3.49,
+      "packageQuantity": 1,
+      "unitOfMeasure": "gallon",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Milk",
+      "storeName": "Fresh Basket",
+      "price": 3.84,
+      "packageQuantity": 1,
+      "unitOfMeasure": "gallon",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Milk",
+      "storeName": "Corner Market",
+      "price": 4.24,
+      "packageQuantity": 1,
+      "unitOfMeasure": "gallon",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Chicken",
+      "storeName": "Budget Foods",
+      "price": 3.99,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Chicken",
+      "storeName": "Fresh Basket",
+      "price": 4.34,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Chicken",
+      "storeName": "Corner Market",
+      "price": 4.74,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Broccoli",
+      "storeName": "Budget Foods",
+      "price": 1.69,
+      "packageQuantity": 1,
+      "unitOfMeasure": "head",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Broccoli",
+      "storeName": "Fresh Basket",
+      "price": 2.04,
+      "packageQuantity": 1,
+      "unitOfMeasure": "head",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Broccoli",
+      "storeName": "Corner Market",
+      "price": 2.44,
+      "packageQuantity": 1,
+      "unitOfMeasure": "head",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Onion",
+      "storeName": "Budget Foods",
+      "price": 1.19,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Onion",
+      "storeName": "Fresh Basket",
+      "price": 1.54,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Onion",
+      "storeName": "Corner Market",
+      "price": 1.94,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Pasta",
+      "storeName": "Budget Foods",
+      "price": 1.29,
+      "packageQuantity": 16,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Pasta",
+      "storeName": "Fresh Basket",
+      "price": 1.64,
+      "packageQuantity": 16,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Pasta",
+      "storeName": "Corner Market",
+      "price": 2.04,
+      "packageQuantity": 16,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": null
+    },
+    {
+      "ingredientName": "Spinach",
+      "storeName": "Budget Foods",
+      "price": 2.49,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Spinach",
+      "storeName": "Fresh Basket",
+      "price": 2.84,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Spinach",
+      "storeName": "Corner Market",
+      "price": 3.24,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Olive Oil",
+      "storeName": "Budget Foods",
+      "price": 6.49,
+      "packageQuantity": 16.9,
+      "unitOfMeasure": "fluid ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Olive Oil",
+      "storeName": "Fresh Basket",
+      "price": 6.84,
+      "packageQuantity": 16.9,
+      "unitOfMeasure": "fluid ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Olive Oil",
+      "storeName": "Corner Market",
+      "price": 7.24,
+      "packageQuantity": 16.9,
+      "unitOfMeasure": "fluid ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Carrots",
+      "storeName": "Budget Foods",
+      "price": 0.99,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Carrots",
+      "storeName": "Fresh Basket",
+      "price": 1.34,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Carrots",
+      "storeName": "Corner Market",
+      "price": 1.74,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Black Beans",
+      "storeName": "Budget Foods",
+      "price": 0.89,
+      "packageQuantity": 15,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Black Beans",
+      "storeName": "Fresh Basket",
+      "price": 1.24,
+      "packageQuantity": 15,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Black Beans",
+      "storeName": "Corner Market",
+      "price": 1.64,
+      "packageQuantity": 15,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bell Pepper",
+      "storeName": "Budget Foods",
+      "price": 0.79,
+      "packageQuantity": 1,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bell Pepper",
+      "storeName": "Fresh Basket",
+      "price": 1.14,
+      "packageQuantity": 1,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bell Pepper",
+      "storeName": "Corner Market",
+      "price": 1.54,
+      "packageQuantity": 1,
+      "unitOfMeasure": "item",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bread",
+      "storeName": "Budget Foods",
+      "price": 1.99,
+      "packageQuantity": 20,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bread",
+      "storeName": "Fresh Basket",
+      "price": 2.34,
+      "packageQuantity": 20,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Bread",
+      "storeName": "Corner Market",
+      "price": 2.74,
+      "packageQuantity": 20,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Tuna",
+      "storeName": "Budget Foods",
+      "price": 1.09,
+      "packageQuantity": 5,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Tuna",
+      "storeName": "Fresh Basket",
+      "price": 1.44,
+      "packageQuantity": 5,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Tuna",
+      "storeName": "Corner Market",
+      "price": 1.84,
+      "packageQuantity": 5,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Greek Yogurt",
+      "storeName": "Budget Foods",
+      "price": 3.99,
+      "packageQuantity": 32,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Greek Yogurt",
+      "storeName": "Fresh Basket",
+      "price": 4.34,
+      "packageQuantity": 32,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Greek Yogurt",
+      "storeName": "Corner Market",
+      "price": 4.74,
+      "packageQuantity": 32,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Banana",
+      "storeName": "Budget Foods",
+      "price": 0.59,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Banana",
+      "storeName": "Fresh Basket",
+      "price": 0.94,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Banana",
+      "storeName": "Corner Market",
+      "price": 1.34,
+      "packageQuantity": 1,
+      "unitOfMeasure": "pound",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Oats",
+      "storeName": "Budget Foods",
+      "price": 2.49,
+      "packageQuantity": 18,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Oats",
+      "storeName": "Fresh Basket",
+      "price": 2.84,
+      "packageQuantity": 18,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Oats",
+      "storeName": "Corner Market",
+      "price": 3.24,
+      "packageQuantity": 18,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Potatoes",
+      "storeName": "Budget Foods",
+      "price": 3.49,
+      "packageQuantity": 5,
+      "unitOfMeasure": "pounds",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Potatoes",
+      "storeName": "Fresh Basket",
+      "price": 3.84,
+      "packageQuantity": 5,
+      "unitOfMeasure": "pounds",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Potatoes",
+      "storeName": "Corner Market",
+      "price": 4.24,
+      "packageQuantity": 5,
+      "unitOfMeasure": "pounds",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Cheddar Cheese",
+      "storeName": "Budget Foods",
+      "price": 2.29,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Cheddar Cheese",
+      "storeName": "Fresh Basket",
+      "price": 2.64,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    },
+    {
+      "ingredientName": "Cheddar Cheese",
+      "storeName": "Corner Market",
+      "price": 3.04,
+      "packageQuantity": 8,
+      "unitOfMeasure": "ounces",
+      "currencyCode": "USD",
+      "priceDate": "2026-11-13",
+      "expiryDate": "2026-11-27"
+    }
+  ]
+}

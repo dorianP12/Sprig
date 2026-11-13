@@ -1,9 +1,9 @@
 /*
 Shane Ducusin
-10/10/2026
+11/13/2026
 Proof of Concept
 
-This file defines the four database tables, their keys, and the relationships
+This file defines the five database tables, their keys, and the relationships
 that connect recipes to ingredients. In Access SQL View, paste only the
 CREATE TABLE statements, one at a time, into a new empty database.
 */
@@ -20,6 +20,7 @@ CREATE TABLE [UserInventory] (
     [ingredientName] TEXT(150) NOT NULL,
     [quantity] DOUBLE NOT NULL,
     [unitOfMeasure] TEXT(40) NOT NULL,
+    [expiryDate] DATETIME,
     CONSTRAINT [PK_UserInventory] PRIMARY KEY ([inventoryID])
 );
 
@@ -28,6 +29,10 @@ CREATE TABLE [Recipe] (
     [recipeTitle] TEXT(150) NOT NULL,
     [prepTime] LONG NOT NULL,
     [difficulty] TEXT(50) NOT NULL,
+    [calories] DOUBLE,
+    [protein] DOUBLE,
+    [carbs] DOUBLE,
+    [fat] DOUBLE,
     CONSTRAINT [PK_Recipe] PRIMARY KEY ([recipeID])
 );
 
@@ -42,5 +47,20 @@ CREATE TABLE [RecipeIngredient] (
     CONSTRAINT [FK_RecipeIngredient_Recipe]
         FOREIGN KEY ([recipeID]) REFERENCES [Recipe] ([recipeID]),
     CONSTRAINT [FK_RecipeIngredient_IngredientCatalog]
+        FOREIGN KEY ([ingredientID]) REFERENCES [IngredientCatalog] ([ingredientID])
+);
+
+CREATE TABLE [StorePrice] (
+    [storePriceID] COUNTER,
+    [ingredientID] LONG NOT NULL,
+    [storeName] TEXT(100) NOT NULL,
+    [price] CURRENCY NOT NULL,
+    [packageQuantity] DOUBLE NOT NULL,
+    [unitOfMeasure] TEXT(40) NOT NULL,
+    [currencyCode] TEXT(3) NOT NULL,
+    [priceDate] DATETIME NOT NULL,
+    [expiryDate] DATETIME,
+    CONSTRAINT [PK_StorePrice] PRIMARY KEY ([storePriceID]),
+    CONSTRAINT [FK_StorePrice_IngredientCatalog]
         FOREIGN KEY ([ingredientID]) REFERENCES [IngredientCatalog] ([ingredientID])
 );
