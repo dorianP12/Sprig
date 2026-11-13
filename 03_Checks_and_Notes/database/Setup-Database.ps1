@@ -1,6 +1,6 @@
 <#
 Shane Ducusin
-10/10/2026
+11/13/2026
 Proof of Concept
 
 This script sets up a Python environment, installs pyodbc, and checks the

@@ -1,131 +1,149 @@
 # Sprig Database
 
-This folder contains the Microsoft Access database for the Sprig proof of concept.
-It stores the ingredients, pantry items, and recipes. `RecipeIngredient` connects
-each recipe to the ingredients it needs.
+This update adds store prices for the Grocery tab, expands the recipe list to
+10, and adds calories, protein, carbs, and fat to each test recipe. Pantry items
+and store prices now have expiry dates.
 
-The team responsibilities are:
+Shane handles the database. Pasha handles the backend, and Dorian handles the
+frontend. The Python routes in this folder are examples for Pasha to add to the
+existing backend.
 
-- Shane: database.
-- Pasha: Python and FastAPI backend.
-- Dorian: React Native and Expo frontend.
+## What is in the demo database
 
-## Files
+| Table | Records | What it stores |
+| --- | ---: | --- |
+| IngredientCatalog | 20 | Ingredient names and categories. |
+| UserInventory | 8 | Pantry items, quantities, units, and expiry dates. |
+| Recipe | 10 | Recipe names, preparation times, difficulty, and nutrition totals. |
+| RecipeIngredient | 40 | The ingredients and amounts needed by each recipe. |
+| StorePrice | 60 | Prices for 20 ingredients at three fictional stores. |
 
-| File | What it does |
-| --- | --- |
-| `SprigDatabase.accdb` | Stores the tables, relationships, and starter records. |
-| `schema.sql` | Shows the table definitions. |
-| `starter_data.json` | Lists the starter records. |
-| `sprig_database.py` | Opens the Access connection and runs the database queries. |
-| `pasha_routes.py` | Contains the two inventory routes to add to the backend. |
-| `recipe_ingredient_query.sql` | Lists the ingredients required by each recipe. |
-| `expected_recipe_matches.json` | Shows the expected matches for the starter pantry. |
-| `Setup-Database.ps1` | Sets up a Python environment and checks the database on Windows. |
-| `check_database.py` | Checks the tables, reads records, and tests writes on a copy. |
-| `database_verification.json` | Records the baseline checks and database file hash. |
-| `tests/test_database_contract.py` | Tests the Python queries and API responses. |
+The original three recipes, eight pantry rows, and their IDs are kept in the
+demo. The recipe links still use the same many-to-many setup. An ingredient
+is stored once in the catalog and can be linked to several recipes.
 
-## Tables
+The ten recipes are Tomato Pasta, Chicken and Rice, Vegetable Omelet, Chicken
+Pasta, Vegetable Rice, Bean and Rice Bowl, Tuna Sandwich, Yogurt and Banana
+Bowl, Baked Potato with Cheese, and Egg and Spinach Toast.
 
-| Table | Fields | Starter records |
-| --- | --- | ---: |
-| IngredientCatalog | ingredientID (AutoNumber, PK), name (Short Text, 150), category (Short Text, 50) | 10 |
-| UserInventory | inventoryID (AutoNumber, PK), ingredientName (Short Text, 150), quantity (Number, Double), unitOfMeasure (Short Text, 40) | 8 |
-| Recipe | recipeID (AutoNumber, PK), recipeTitle (Short Text, 150), prepTime (Number, Long Integer), difficulty (Short Text, 50) | 3 |
-| RecipeIngredient | recipeIngredientID (AutoNumber, PK), recipeID (Number, Long Integer, FK), ingredientID (Number, Long Integer, FK), requiredQuantity (Number, Double), unitOfMeasure (Short Text, 40) | 12 |
+## New fields
 
-Preparation time is stored in whole minutes. The inventory is a shared test
-pantry. Access assigns the AutoNumber IDs. Required fields cannot be null,
-and text fields cannot contain an empty string.
+`Recipe` has four new Number/Double fields:
 
-The database already contains its tables and starter records. `schema.sql`
-documents the setup. Only run its CREATE TABLE statements in a new, empty
-Access database, one statement at a time in SQL View.
+- `calories`: the estimated energy total in kcal.
+- `protein`: grams of protein.
+- `carbs`: grams of carbohydrates.
+- `fat`: grams of fat.
 
-The SQL files have a name, date, and description at the top. When copying a
-query into Access SQL View, leave out the header and paste only the CREATE TABLE
-or SELECT statement. This keeps the query text usable across Access versions.
+These totals are for the **whole recipe**. They are sample estimates for testing.
+They have not been checked against a nutrition database. A blank nutrition
+field means the value has not been entered.
 
-## How recipes connect to ingredients
+`UserInventory.expiryDate` is an optional Access Date/Time field. It stores the
+food's expiry date. An unknown date stays null. The demo includes one expired
+item and a few items due soon so the screen has different cases to display.
 
-A recipe can use several ingredients. The same ingredient can also be used in
-several recipes. `RecipeIngredient` handles this many-to-many relationship.
-Each row connects one recipe to one catalog ingredient. It also stores the
-amount and unit needed for that recipe.
+`StorePrice` contains:
 
-The relationships are:
+| Field | Access type | What it means |
+| --- | --- | --- |
+| storePriceID | AutoNumber, primary key | Identifies the price record. |
+| ingredientID | Number, Long Integer, foreign key | Links the price to IngredientCatalog. |
+| storeName | Short Text, 100 | Store displaying the price. |
+| price | Currency | Price for the listed package. |
+| packageQuantity | Number, Double | Size of that package. |
+| unitOfMeasure | Short Text, 40 | Unit used for the package size. |
+| currencyCode | Short Text, 3 | USD for these sample prices. |
+| priceDate | Date/Time | Date the price was recorded. |
+| expiryDate | Date/Time, optional | Last date the listed price is valid. |
 
-- `Recipe.recipeID` connects to `RecipeIngredient.recipeID`.
-- `IngredientCatalog.ingredientID` connects to `RecipeIngredient.ingredientID`.
+StorePrice expiry is the **price end date**. It is separate from a food expiry
+date. A price stays valid through its end date. A null end date means no end
+date was entered. Access rejects a StorePrice ingredient ID that is missing
+from the catalog. The relationships do not cascade deletes.
 
-Both relationships enforce referential integrity. A link needs a recipe ID and
-an ingredient ID that already exist. The pair of IDs must be unique, so a recipe
-cannot list the same catalog ingredient twice.
+The store names and prices are fictional. The sample date is November 13,
+2026. Most offers end November 27, 2026. One old offer has already ended, and
+one offer has no end date. Use the package size when comparing prices.
+The code does not convert units or calculate a recipe's shopping cost.
 
-Before deleting a recipe or catalog ingredient, remove any recipe links that
-use it. These relationships do not cascade deletes. In Access, open
-**Database Tools > Relationships > All Relationships** to view them.
+## Choose the database to use
 
-All three test recipes use the same Olive Oil catalog record, ingredientID 10.
-The ingredient is stored once in the catalog and reused through the links.
+The included `SprigDatabase.accdb` is a ready demo based on the last database
+package from this project. If the team has added records since that version,
+use `upgrade_database.py` on the team's current file. That keeps those records.
 
-| Recipe | Ingredients needed |
-| --- | --- |
-| Tomato Pasta | Tomatoes (2 item), Pasta (200 grams), Olive Oil (1 tablespoon) |
-| Chicken and Rice | Chicken (250 grams), Rice (1 cup), Broccoli (1 head), Olive Oil (1 tablespoon) |
-| Vegetable Omelet | Eggs (2 item), Spinach (1 cup), Milk (100 millilitres), Onion (1 item), Olive Oil (1 tablespoon) |
+Extract the download into a separate folder. Keep the current team database
+in its existing location while preparing the update.
 
-## Set up the database on Windows
+## Check the ready demo on Windows
 
-Use Windows, Python 3.10 or newer, and the Microsoft Access ODBC driver.
-Both Python and the driver need to be 64-bit for this setup.
-
+Use 64-bit Python 3.10 or newer and the 64-bit Microsoft Access ODBC driver.
 The [Microsoft 365 Access Runtime](https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime)
-includes the Access Database Engine and ODBC driver. Choose the x64 version.
-If Office is already installed, check its architecture and follow Microsoft's
-installation instructions. Installing `pyodbc` does not install the Access
-driver. They are separate installations.
+includes that driver. If the previous setup worked on this computer, the same
+driver can be used for this update.
 
-The older [Access Database Engine 2016 Redistributable](https://www.microsoft.com/en-us/download/details.aspx?id=54920)
-is available if the class specifically requires it. Microsoft ended support
-for that release on October 14, 2025 and recommends the Microsoft 365 Access
-Runtime replacement.
-
-Put the database files in a local folder where files can be saved. Open
-PowerShell in that folder and run:
+Open PowerShell in the complete `database` folder and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Setup-Database.ps1
 ```
 
-The script creates `.venv`, installs `pyodbc`, checks the tables and recipe
-query, and tests inserts and relationships on a temporary copy. The original
-database keeps its starter records. It reports a problem if Python has the
-wrong architecture or the Access driver is missing.
+The script creates a local `.venv` if needed, installs pyodbc, and checks the
+database. Its write checks use a temporary copy. It does not install the
+Microsoft driver.
 
-To run the check again:
+To check the file again and save a report:
 
 ```powershell
-.\.venv\Scripts\python.exe check_database.py --write-test
+.\.venv\Scripts\python.exe check_database.py --write-test --report database_verification.json
 ```
 
-## Add the database code to the backend
+This replaces the supplied verification report with the results from the file
+checked on this computer. It records the file hash and current row counts.
 
-Copy `SprigDatabase.accdb`, `sprig_database.py`, `pasha_routes.py`, and
-`requirements-database.txt` beside the backend's `main.py`.
-Install `pyodbc` in the Python environment used by the backend:
+## Upgrade the team's existing database
+
+Close Access and stop the backend before upgrading. Use the Python environment
+from the setup above. Replace the example path with the real file location:
+
+```powershell
+.\.venv\Scripts\python.exe upgrade_database.py --database "C:\Sprig\Current\SprigDatabase.accdb"
+.\.venv\Scripts\python.exe check_database.py --database "C:\Sprig\Current\SprigDatabase.accdb" --write-test --report database_verification.json
+```
+
+The upgrade makes a dated backup beside the current file in a `backups` folder.
+It adds the fields and StorePrice table, reuses existing catalog and recipe
+records, and adds missing sample records. It finds IDs from the current file
+instead of assuming they match the demo IDs.
+
+Existing quantities, recipe links, saved nutrition values, and store prices
+are kept. Sample nutrition fills blank fields for matching demo recipe titles.
+If a recipe was changed, review its sample nutrition totals. Old pantry expiry
+dates stay null when the date was unknown. Enter the actual dates in Access or
+through the backend. The upgrade can be run again without adding the same
+sample records twice.
+
+If StorePrice already exists with a different set of fields, the script stops
+so the team can check that layout before applying this update. The team file
+may contain more records than the ready demo.
+
+For the GitHub upload, use the upgraded team file as `SprigDatabase.accdb` in
+the first commit folder. Put the Windows check report in the third commit
+folder. The three-commit package includes the upload steps.
+
+## Connect the backend
+
+Pasha can copy `sprig_database.py` and `pasha_routes.py` into the existing
+backend beside `main.py`, along with the upgraded Access file. Install the
+database dependency in the backend's Python environment:
 
 ```powershell
 python -m pip install -r requirements-database.txt
 ```
 
-The route example uses FastAPI and Pydantic 2. Keep the backend's existing
-dependency setup. The `.venv` made by the database script is a separate
-environment for checking the database.
-
-Replace the old hardcoded `/api/test-ingredient` route. After `app = FastAPI()`
-in `main.py`, add:
+The example uses FastAPI and Pydantic 2. Register the router once after
+`app = FastAPI()`:
 
 ```python
 from pasha_routes import router
@@ -133,181 +151,134 @@ from pasha_routes import router
 app.include_router(router)
 ```
 
-Register each route once. Each database operation opens its own connection,
-saves successful changes, rolls back failed changes, and closes the connection.
-The routes use synchronous functions so FastAPI runs the ODBC work in its thread
-pool. Writes are coordinated within one process. Use one backend worker for
-this local proof of concept.
+Replace an older version of these routes when adding this file. Keep one
+handler for each path. The database-check `.venv` and the backend environment
+are separate. Use one backend worker for this local proof of concept.
 
-The driver name is:
-
-```text
-Microsoft Access Driver (*.mdb, *.accdb)
-```
-
-The code looks for the database beside `sprig_database.py`. To use a different
-location, set this before starting the backend:
+The database is read from beside `sprig_database.py`. For a different location:
 
 ```powershell
-$env:SPRIG_DB_PATH = 'C:\Sprig\SprigDatabase.accdb'
+$env:SPRIG_DB_PATH = 'C:\Sprig\Current\SprigDatabase.accdb'
 ```
 
-## Inventory routes
+The driver name is `Microsoft Access Driver (*.mdb, *.accdb)`. Each operation
+opens and closes its own connection. Ingredient names and date filters are
+passed as SQL parameters.
 
-### POST /api/test-ingredient
+## API examples
 
-The app sends:
+| Request | What it returns or saves |
+| --- | --- |
+| POST /api/test-ingredient | Adds one pantry item. expiryDate is optional. |
+| GET /api/inventory | Returns all pantry items, including expiryDate. |
+| GET /api/recipes | Returns recipes with calories, protein, carbs, and fat. |
+| GET /api/store-prices | Returns recorded store offers that have not expired. |
+| GET /api/inventory/expiring?days=3 | Returns expired pantry items and items due within three days. |
+
+The original ingredient request still works:
 
 ```json
 {"name": "Tomatoes"}
 ```
 
-The route adds a new `UserInventory` row with quantity `1.0` and unit `"item"`.
-Values are passed as SQL parameters. Entering the same name again adds another
-row. A 200 response means the save completed.
-
-The first insert into the untouched starter database returns:
+To include an expiry date:
 
 ```json
-{
-  "message": "Tomatoes saved to inventory",
-  "name": "Tomatoes",
-  "item": {
-    "inventoryID": 9,
-    "ingredientName": "Tomatoes",
-    "quantity": 1.0,
-    "unitOfMeasure": "item"
-  }
-}
+{"name": "Tomatoes", "expiryDate": "2026-11-20"}
 ```
 
-The example returns `message`, `name`, and `item`. Check these names against
-the existing frontend when adding the routes.
+Each POST adds a new row with quantity 1.0 and unit `item`. Repeated ingredient
+names create separate rows. The response keeps `message`, `name`, and `item`.
+The saved item also includes `expiryDate`, or null if the date is unknown.
+Dates in JSON use YYYY-MM-DD. Invalid inputs return 422. Database errors return
+503 and are logged in the backend console.
 
-### GET /api/inventory
+Store-price results include `storePriceID`, `ingredientID`, `ingredientName`,
+`storeName`, `price`, `packageQuantity`, `unitOfMeasure`, `currencyCode`,
+`priceDate`, and `expiryDate`. Currency values are returned as JSON numbers.
+Recipe rows use `recipeTitle`. Pasha can map that to `title` when building the
+existing recipe-card objects for the frontend.
 
-This route returns the saved pantry items as a JSON list, ordered by inventory ID.
-Each item has `inventoryID`, `ingredientName`, `quantity`, and `unitOfMeasure`.
-The starter database returns eight items. An empty inventory returns `[]`.
+For a repeatable demo, use these requests:
 
-A missing, blank, non-text, or overlong ingredient name returns 422. A database
-or driver problem returns 503, with the details logged in the backend console.
-
-The frontend can load the inventory at startup and reload it after a successful
-POST. Keep the Android emulator address:
-
-```javascript
-const API_BASE = "http://10.0.2.2:8000";
-
-async function loadSavedInventory() {
-  const response = await fetch(`${API_BASE}/api/inventory`);
-  if (!response.ok) throw new Error("Could not load inventory");
-  return response.json();
-}
+```text
+/api/store-prices?onDate=2026-11-13
+/api/store-prices?ingredientID=1&onDate=2026-11-13
+/api/store-prices?includeExpired=true&onDate=2026-11-13
+/api/inventory/expiring?days=3&onDate=2026-11-13
 ```
 
-Use `ingredientName` when displaying these items. The Access database stays on
-the Windows computer. The mobile app reads and saves data through the API.
+Without onDate, the backend uses today's date. The ready demo has 59 active
+offers on November 13 and 60 when expired offers are included. The pantry
+expiry request lists Tomatoes, Milk, and Broccoli for that date and three-day
+window. Future-dated price records are left out of store-price results.
 
-With the backend running, check the routes from that computer:
-
-```powershell
-Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/inventory'
-Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/test-ingredient' -ContentType 'application/json' -Body '{"name":"Tomatoes"}'
-Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/inventory'
-```
-
-The POST command changes the working database. Restart the backend and run
-GET again to check that the new item is still saved.
+Keep the Android emulator's API address as `http://10.0.2.2:8000`. The Access
+file stays on the Windows computer. The mobile app uses Pasha's API.
 
 ## Recipe matching
 
-`recipe_ingredient_query.sql` joins `Recipe`, `RecipeIngredient`, and
-`IngredientCatalog`. It returns one row for each ingredient a recipe needs.
-The Python helper runs the same query:
+`get_recipe_ingredients()` joins Recipe, RecipeIngredient, and IngredientCatalog.
+It returns each ingredient with the amount and unit required. It also returns
+the recipe's nutrition totals. Those totals repeat on each join row. Return
+them once per recipe object instead of adding them together across rows.
 
-```python
-from sprig_database import get_inventory, get_recipe_ingredients
-
-required_rows = get_recipe_ingredients()  # All recipe ingredient links.
-one_recipe = get_recipe_ingredients(1)   # Tomato Pasta's ingredients.
-inventory_rows = get_inventory()
-```
-
-Each result includes `recipeID`, `recipeTitle`, `prepTime`, `difficulty`,
-`recipeIngredientID`, `ingredientID`, `ingredientName`, `requiredQuantity`,
-and `unitOfMeasure`. The optional recipe ID is passed as a SQL parameter.
-
-The backend matching endpoint still needs to group these rows by recipe,
-compare them with the pantry, and return the matching recipe objects.
-Use the agreed formula:
+Pasha's matching code still groups the rows by recipe and builds the frontend's
+matching recipe objects. Count each required ingredient once. Match pantry
+names after trimming spaces and ignoring case. Only positive quantities count.
+Leave pantry items with a known date before the comparison date out of the
+on-hand list. Keep a date equal to the comparison date in the list. A null date
+means unknown; it does not prove freshness.
 
 ```text
 matchPercentage = (required ingredients on hand / total required ingredients) * 100
 ```
 
-Trim ingredient names and compare them without case differences. Count each
-required ingredient once. Only pantry rows with a positive quantity count as
-on hand. Repeated pantry entries must not raise the percentage.
+`expected_recipe_matches.json` lists the expected results for the ready demo on
+November 13, 2026. Tomatoes are expired in that fixture, so Tomato Pasta has
+two of its three ingredients on hand and a 66.67% match. Round percentages to
+two decimal places. This match checks ingredient presence, not the amount
+available or unit conversions.
 
-This checks whether an ingredient is present. It does not check whether the
-pantry has enough of it or convert between units. Leave recipes with no linked
-ingredients out of the results to avoid dividing by zero.
+## Files and checks
 
-The starter pantry should give these results:
+`schema.sql` documents the five tables. The database already contains them.
+Run CREATE TABLE statements only in a new, empty database, one at a time.
+The SQL files have a name, date, and description at the top. When pasting a
+query into Access SQL View, copy only the CREATE TABLE or SELECT statement.
 
-| Recipe | On hand / required | Match | Missing |
-| --- | --- | ---: | --- |
-| Tomato Pasta | 3 / 3 | 100% | None |
-| Chicken and Rice | 3 / 4 | 75% | Chicken |
-| Vegetable Omelet | 4 / 5 | 80% | Spinach |
+`starter_data.json` lists the complete demo records. `expansion_data.json`
+contains the records used by the upgrade script, with ingredient names so it
+can look up the current IDs.
 
-`expected_recipe_matches.json` uses `recipeID`, `title`, `matchPercentage`,
-`onHand`, and `missing`. The last two fields are lists of ingredient names.
-Confirm the property names with the frontend during integration. The matching
-endpoint's URL is part of the backend work.
+The supplied `database_verification.json` records the ready demo's file checks.
+Jackcess reopened the Access file and checked the five tables, date and
+currency values, original record preservation, AutoNumber IDs, and the three
+enforced relationships.
 
-## Checks and test limits
+The 43 Python tests passed. They check queries, API responses, date handling,
+expired-price filtering, backups, and a repeatable upgrade using a SQLite test
+database with a fake ODBC driver. They do not test Microsoft's Access driver.
+The Windows ODBC upgrade and checks still need to be run on the Windows
+computer. The scripts above provide that check.
 
-`database_verification.json` records the baseline file checks. These include
-field types, text lengths, AutoNumber keys, the 33 starter records, and the two
-enforced relationships. The checks also confirmed that invalid foreign keys,
-duplicate recipe links, and deletes of referenced records were rejected.
-A valid new recipe link was still saved after closing and reopening a copy.
-The original catalog, pantry, and recipe records and IDs were preserved.
-
-These file checks used Jackcess on Linux. The report does not include a Windows
-ODBC or PowerShell run. Use `Setup-Database.ps1` to check the actual Access driver
-on the Windows computer.
-
-The 26 Python tests passed. They use a SQLite test database with a fake ODBC
-driver to check the Python queries, transactions, validation, and API responses.
-They do not test Microsoft's Access ODBC driver. The live backend and emulator
-connection need their own integration check.
-
-To run the Python tests in a separate environment:
+Optional Python tests in a separate test environment:
 
 ```powershell
 python -m pip install -r requirements-test.txt
 python -m unittest discover -s tests -v
 ```
 
-## Working with the shared database
-
-Coordinate database changes before replacing the team's baseline file. Keep
-`schema.sql` and `starter_data.json` in the repository so the setup can be
-reviewed as text. Git treats the `.accdb` file as binary.
-
-Access may create an `.laccdb` lock file while the database is open. Keep that
-file, `.venv`, Python caches, and local `.env` files out of uploads. The
-`.gitignore` contains rules for these local files.
+Keep local `.venv` folders, Python caches, Access lock files, local `.env`
+files, and database backups out of GitHub. The `.gitignore` includes those
+rules. Coordinate database changes with the team before merging.
 
 ## References
 
-- [pyodbc: connecting to Microsoft Access](https://github.com/mkleehammer/pyodbc/wiki/Connecting-to-Microsoft-Access)
-- [Microsoft: retrieving Access AutoNumber values](https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/retrieving-identity-or-autonumber-values)
-- [Microsoft: Access CREATE TABLE syntax](https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/create-table-statement-microsoft-access-sql)
+- [Microsoft: ALTER TABLE](https://support.microsoft.com/en-us/access/alter-table-statement)
+- [Microsoft: Access SQL CREATE TABLE](https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/create-table-statement-microsoft-access-sql)
+- [Microsoft: Access data types](https://support.microsoft.com/en-us/access/introduction-to-data-types-and-field-properties)
 - [Microsoft: Access table relationships](https://support.microsoft.com/en-us/access/guide-to-table-relationships)
-- [Microsoft: foreign keys and referential integrity](https://support.microsoft.com/en-us/access/create-edit-or-delete-a-relationship)
-- [Jackcess: creating and reading Access files](https://jackcess.sourceforge.io/cookbook.html)
-- [Microsoft: SQL editor and comment support](https://support.microsoft.com/en-us/access/use-the-monaco-sql-query-editor)
+- [Microsoft: SQL editor comment support](https://support.microsoft.com/en-us/access/use-the-monaco-sql-query-editor)
+- [pyodbc: connecting to Microsoft Access](https://github.com/mkleehammer/pyodbc/wiki/Connecting-to-Microsoft-Access)
+- [Jackcess: working with Access files](https://jackcess.sourceforge.io/cookbook.html)
