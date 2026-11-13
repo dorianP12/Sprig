@@ -1,9 +1,10 @@
 """Shane Ducusin
-10/10/2026
+11/13/2026
 Proof of Concept
 
 This file opens the Access database, saves pantry items, and reads the
-ingredients and recipes.
+ingredients, recipes, nutrition totals, and store prices. It also stores
+expiry dates for pantry items and listed prices.
 
 Run this on Windows with 64-bit Python and the 64-bit Access ODBC driver.
 Keep the database beside this file, or set SPRIG_DB_PATH to its location.
@@ -12,6 +13,8 @@ Keep the database beside this file, or set SPRIG_DB_PATH to its location.
 from __future__ import annotations
 
 from contextlib import closing, contextmanager, suppress
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 import os
 from pathlib import Path
 import struct
@@ -22,12 +25,14 @@ DRIVER_NAME = "Microsoft Access Driver (*.mdb, *.accdb)"
 DEFAULT_DATABASE = Path(__file__).resolve().with_name("SprigDatabase.accdb")
 TABLE_COLUMNS = {
     "IngredientCatalog": ("ingredientID", "name", "category"),
-    "UserInventory": ("inventoryID", "ingredientName", "quantity", "unitOfMeasure"),
-    "Recipe": ("recipeID", "recipeTitle", "prepTime", "difficulty"),
+    "UserInventory": ("inventoryID", "ingredientName", "quantity", "unitOfMeasure", "expiryDate"),
+    "Recipe": ("recipeID", "recipeTitle", "prepTime", "difficulty", "calories", "protein", "carbs", "fat"),
     "RecipeIngredient": ("recipeIngredientID", "recipeID", "ingredientID", "requiredQuantity", "unitOfMeasure"),
+    "StorePrice": ("storePriceID", "ingredientID", "storeName", "price", "packageQuantity", "unitOfMeasure", "currencyCode", "priceDate", "expiryDate"),
 }
 RECIPE_INGREDIENT_QUERY = """SELECT
     r.[recipeID], r.[recipeTitle], r.[prepTime], r.[difficulty],
+    r.[calories], r.[protein], r.[carbs], r.[fat],
     ri.[recipeIngredientID], i.[ingredientID], i.[name] AS [ingredientName],
     ri.[requiredQuantity], ri.[unitOfMeasure]
 FROM ([Recipe] AS r
@@ -110,11 +115,41 @@ def connect_database(path: str | Path | None = None) -> Iterator[Any]:
 
 
 def _rows(cursor: Any) -> list[dict[str, Any]]:
+    """Turn database rows into dictionaries that can be returned as JSON."""
     names = [column[0] for column in cursor.description]
-    return [dict(zip(names, row)) for row in cursor.fetchall()]
+    results = []
+    for row in cursor.fetchall():
+        item = {}
+        for name, value in zip(names, row):
+            # These fields store dates without a time of day.
+            if isinstance(value, (datetime, date)):
+                value = value.strftime("%Y-%m-%d")
+            elif isinstance(value, Decimal):
+                value = float(value)
+            item[name] = value
+        results.append(item)
+    return results
 
 
-def add_inventory_item(name: str, path: str | Path | None = None) -> dict[str, Any]:
+def read_date(value):
+    """Accept a date or YYYY-MM-DD text. Use None when the date is unknown."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        try:
+            parsed = date.fromisoformat(value)
+            if parsed.isoformat() == value:
+                return parsed
+        except ValueError:
+            pass
+    raise ValueError("Use YYYY-MM-DD for the expiry date.")
+
+
+def add_inventory_item(name: str, path: str | Path | None = None, expiry_date=None) -> dict[str, Any]:
     """Add a pantry item with quantity 1.0 and unit item.
 
     Entering the same name again adds another row.
@@ -124,12 +159,15 @@ def add_inventory_item(name: str, path: str | Path | None = None) -> dict[str, A
     name = name.strip()
     if not name or len(name) > 150:
         raise ValueError("Ingredient name must contain 1 to 150 characters.")
+    expiry = read_date(expiry_date)
+    if expiry is not None:
+        expiry = datetime.combine(expiry, time.min)
     with _write_lock, connect_database(path) as conn, closing(conn.cursor()) as cursor:
         # Pass the values separately so ingredient names are treated as data.
         cursor.execute(
-            "INSERT INTO [UserInventory] ([ingredientName], [quantity], [unitOfMeasure]) "
-            "VALUES (?, ?, ?)",
-            (name, 1.0, "item"),
+            "INSERT INTO [UserInventory] ([ingredientName], [quantity], [unitOfMeasure], [expiryDate]) "
+            "VALUES (?, ?, ?, ?)",
+            (name, 1.0, "item", expiry),
         )
         # Read the new AutoNumber ID using the same connection as the insert.
         inventory_id = int(cursor.execute("SELECT @@IDENTITY").fetchone()[0])
@@ -160,6 +198,52 @@ def get_ingredients(path: str | Path | None = None) -> list[dict[str, Any]]:
 def get_recipes(path: str | Path | None = None) -> list[dict[str, Any]]:
     with connect_database(path) as conn, closing(conn.cursor()) as cursor:
         cursor.execute("SELECT * FROM [Recipe] ORDER BY [recipeID]")
+        return _rows(cursor)
+
+
+def get_store_prices(ingredient_id=None, path=None, include_expired=False, on_date=None):
+    """List store prices with ingredient names and package sizes.
+
+    Leave expired prices out unless include_expired is True. A price stays
+    valid through its expiry date. A null expiry means no end date was entered.
+    """
+    if ingredient_id is not None and (
+        isinstance(ingredient_id, bool) or not isinstance(ingredient_id, int) or ingredient_id <= 0
+    ):
+        raise ValueError("ingredient_id must be a positive integer.")
+    today = read_date(on_date) or date.today()
+    query = """SELECT sp.[storePriceID], sp.[ingredientID],
+        i.[name] AS [ingredientName], sp.[storeName], sp.[price],
+        sp.[packageQuantity], sp.[unitOfMeasure], sp.[currencyCode],
+        sp.[priceDate], sp.[expiryDate]
+    FROM [StorePrice] AS sp
+    INNER JOIN [IngredientCatalog] AS i ON sp.[ingredientID] = i.[ingredientID]
+    WHERE sp.[priceDate] <= ?"""
+    params = [datetime.combine(today, time.min)]
+    if not include_expired:
+        query += " AND (sp.[expiryDate] IS NULL OR sp.[expiryDate] >= ?)"
+        params.append(datetime.combine(today, time.min))
+    if ingredient_id is not None:
+        query += " AND sp.[ingredientID] = ?"
+        params.append(ingredient_id)
+    query += " ORDER BY i.[name], sp.[price], sp.[storeName]"
+    with connect_database(path) as conn, closing(conn.cursor()) as cursor:
+        cursor.execute(query, tuple(params))
+        return _rows(cursor)
+
+
+def get_expiring_inventory(days=3, path=None, on_date=None):
+    """List pantry items that are already expired or due within a few days."""
+    if isinstance(days, bool) or not isinstance(days, int) or not 0 <= days <= 365:
+        raise ValueError("days must be a whole number from 0 to 365.")
+    today = read_date(on_date) or date.today()
+    cutoff = datetime.combine(today + timedelta(days=days), time.min)
+    with connect_database(path) as conn, closing(conn.cursor()) as cursor:
+        cursor.execute(
+            "SELECT * FROM [UserInventory] WHERE [expiryDate] IS NOT NULL "
+            "AND [expiryDate] <= ? ORDER BY [expiryDate], [inventoryID]",
+            (cutoff,),
+        )
         return _rows(cursor)
 
 
