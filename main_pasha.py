@@ -30,9 +30,8 @@ DATABASE_PATH = Path(
 # 2. DATABASE CONNECTION
 # --------------------------------------------------
 
-@contextmanager
 def get_connection():
-    """Open a database connection and always close it."""
+    """Open a connection to the Sprig Microsoft Access database."""
 
     if not DATABASE_PATH.is_file():
         raise FileNotFoundError(
@@ -44,12 +43,8 @@ def get_connection():
         f"DBQ={DATABASE_PATH};"
     )
 
-    conn = pyodbc.connect(connection_string, timeout=5)
+    return pyodbc.connect(connection_string, timeout=5)
 
-    try:
-        yield conn
-    finally:
-        conn.close()
 
 # --------------------------------------------------
 # 3. REQUEST MODELS
@@ -118,6 +113,49 @@ def health_check():
             detail=f"Database connection failed: {exc}",
         ) from exc
 
+@app.get("/api/database-inspect")
+def inspect_database():
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+
+            tables = cursor.tables(tableType="TABLE").fetchall()
+
+            database_info = {
+                "databasePath": str(DATABASE_PATH.resolve()),
+                "tables": {}
+            }
+
+            for table in tables:
+                table_name = table.table_name
+
+                if table_name.startswith("MSys"):
+                    continue
+
+                cursor.execute(
+                    f"SELECT COUNT(*) FROM [{table_name}]"
+                )
+                count = cursor.fetchone()[0]
+
+                columns = cursor.columns(
+                    table=table_name
+                ).fetchall()
+
+                database_info["tables"][table_name] = {
+                    "recordCount": count,
+                    "columns": [
+                        column.column_name
+                        for column in columns
+                    ]
+                }
+
+            return database_info
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database inspection failed: {exc}"
+        ) from exc
 
 # --------------------------------------------------
 # 6. ADD AN INGREDIENT
@@ -139,34 +177,6 @@ def add_ingredient(item: IngredientInput):
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
-
-            # If this ingredient is already in the pantry (ignoring
-            # capitalization), add to its quantity instead of a new row.
-            inventory = fetch_inventory(cursor)
-            existing = next(
-                (
-                    row for row in inventory
-                    if normalize_name(row["ingredientName"]) == normalize_name(ingredient_name)
-                    and normalize_name(row["unitOfMeasure"]) == normalize_name(unit)
-                ),
-                None,
-            )
-
-            if existing is not None:
-                cursor.execute(
-                    "UPDATE UserInventory SET quantity = quantity + ? WHERE inventoryID = ?",
-                    (item.quantity, existing["inventoryID"]),
-                )
-                conn.commit()
-
-                return {
-                    "success": True,
-                    "message": "Ingredient already in inventory — quantity updated.",
-                    "inventoryID": existing["inventoryID"],
-                    "ingredientName": existing["ingredientName"],
-                    "quantity": existing["quantity"] + item.quantity,
-                    "unitOfMeasure": existing["unitOfMeasure"],
-                }
 
             cursor.execute(
                 """
@@ -197,6 +207,7 @@ def add_ingredient(item: IngredientInput):
             detail=f"Could not save ingredient: {exc}",
         ) from exc
 
+
 # --------------------------------------------------
 # 7. GET THE USER'S INVENTORY
 # --------------------------------------------------
@@ -219,71 +230,108 @@ def get_inventory():
         ) from exc
 
 
+
 # --------------------------------------------------
-# 8. MATCH RECIPES TO INVENTORY
+# 8. LOAD ALL RECIPES
+# --------------------------------------------------
+
+def fetch_recipes(cursor):
+    """Retrieve all recipes and their required ingredients."""
+
+    cursor.execute("""
+        SELECT
+            R.recipeID,
+            R.recipeTitle,
+            R.prepTime,
+            R.difficulty,
+            IC.name AS ingredientName,
+            RI.requiredQuantity,
+            RI.unitOfMeasure
+        FROM
+            (Recipe AS R
+            LEFT JOIN RecipeIngredient AS RI
+                ON R.recipeID = RI.recipeID)
+            LEFT JOIN IngredientCatalog AS IC
+                ON RI.ingredientID = IC.ingredientID
+        ORDER BY R.recipeID
+    """)
+
+    rows = cursor.fetchall()
+    recipes = {}
+
+    for row in rows:
+        recipe_id = row[0]
+
+        if recipe_id not in recipes:
+            recipes[recipe_id] = {
+                "recipeID": recipe_id,
+                "recipeTitle": row[1],
+                "prepTime": row[2],
+                "difficulty": row[3],
+                "requiredIngredients": [],
+                "requiredIngredientDetails": []
+            }
+
+        if row[4] is not None:
+            recipes[recipe_id]["requiredIngredients"].append(row[4])
+
+            recipes[recipe_id]["requiredIngredientDetails"].append({
+                "ingredientName": row[4],
+                "requiredQuantity": row[5],
+                "unitOfMeasure": row[6]
+            })
+
+    return list(recipes.values())
+
+
+# --------------------------------------------------
+# 9. GET ALL RECIPES
+# --------------------------------------------------
+
+@app.get("/api/recipes")
+def get_all_recipes():
+    """Return all recipes and their ingredients."""
+
+    try:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            recipes = fetch_recipes(cursor)
+
+        return {
+            "totalRecipes": len(recipes),
+            "recipes": recipes
+        }
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not retrieve recipes: {exc}"
+        ) from exc
+
+
+# --------------------------------------------------
+# 10. MATCH RECIPES TO INVENTORY
 # --------------------------------------------------
 
 @app.get("/api/recipes/matches")
 def get_recipe_matches():
-    """
-    Return recipes with their matching ingredients,
-    missing ingredients, and match percentages.
-    """
+    """Return all recipes ranked by inventory match percentage."""
 
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
 
-            # Load the user's current inventory.
             inventory = fetch_inventory(cursor)
-
-            # Match by ingredient name, ignoring capitalization.
-            # The supplied demo data uses ingredient names consistently.
             available_names = {
                 normalize_name(row["ingredientName"])
                 for row in inventory
             }
 
-            # Load recipes and their required ingredients.
-            cursor.execute(
-                """
-                SELECT
-                    R.recipeID,
-                    R.recipeTitle,
-                    R.prepTime,
-                    R.difficulty,
-                    IC.name AS ingredientName
-                FROM
-                    (Recipe AS R
-                    INNER JOIN RecipeIngredient AS RI
-                        ON R.recipeID = RI.recipeID)
-                    INNER JOIN IngredientCatalog AS IC
-                        ON RI.ingredientID = IC.ingredientID
-                ORDER BY R.recipeID, IC.name
-                """
-            )
-
-            rows = cursor.fetchall()
-
-        recipes = {}
-
-        for row in rows:
-            recipe_id = row[0]
-
-            if recipe_id not in recipes:
-                recipes[recipe_id] = {
-                    "recipeID": recipe_id,
-                    "recipeTitle": row[1],
-                    "prepTime": row[2],
-                    "difficulty": row[3],
-                    "requiredIngredients": [],
-                }
-
-            recipes[recipe_id]["requiredIngredients"].append(row[4])
+            recipes = fetch_recipes(cursor)
 
         results = []
 
-        for recipe in recipes.values():
+        for recipe in recipes:
             required = recipe["requiredIngredients"]
 
             on_hand = [
@@ -297,7 +345,6 @@ def get_recipe_matches():
             ]
 
             total_required = len(required)
-
             match_percentage = (
                 round(len(on_hand) / total_required * 100)
                 if total_required > 0
@@ -312,46 +359,27 @@ def get_recipe_matches():
                 "matchPercentage": match_percentage,
                 "onHand": on_hand,
                 "missing": missing,
+                "requiredIngredients": recipe["requiredIngredients"],
+                "requiredIngredientDetails": recipe["requiredIngredientDetails"]
             })
 
-        # Show the most promising recipes first.
         results.sort(
             key=lambda recipe: (
                 -recipe["matchPercentage"],
-                recipe["recipeTitle"].casefold(),
+                recipe["recipeTitle"].casefold()
             )
         )
 
-        return results
+        return {
+            "totalRecipes": len(results),
+            "matches": results
+        }
 
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=f"Could not match recipes: {exc}",
+            detail=f"Could not match recipes: {exc}"
         ) from exc
+
+
     
-@app.delete("/api/inventory/{item_id}")
-def delete_inventory_item(item_id: int):
-    with get_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                "DELETE FROM UserInventory WHERE inventoryID = ?",
-                (item_id,)
-            )
-
-            if cursor.rowcount == 0:
-                raise HTTPException(
-                    status_code=404,
-                    detail="Inventory item not found"
-                )
-
-            conn.commit()
-
-            return {
-                "message": "Inventory item deleted successfully",
-                "item_id": item_id
-            }
-        finally:
-            cursor.close()
-
