@@ -30,8 +30,9 @@ DATABASE_PATH = Path(
 # 2. DATABASE CONNECTION
 # --------------------------------------------------
 
+@contextmanager
 def get_connection():
-    """Open a connection to the Sprig Microsoft Access database."""
+    """Open a database connection and always close it."""
 
     if not DATABASE_PATH.is_file():
         raise FileNotFoundError(
@@ -43,8 +44,12 @@ def get_connection():
         f"DBQ={DATABASE_PATH};"
     )
 
-    return pyodbc.connect(connection_string, timeout=5)
+    conn = pyodbc.connect(connection_string, timeout=5)
 
+    try:
+        yield conn
+    finally:
+        conn.close()
 
 # --------------------------------------------------
 # 3. REQUEST MODELS
@@ -135,6 +140,34 @@ def add_ingredient(item: IngredientInput):
         with get_connection() as conn:
             cursor = conn.cursor()
 
+            # If this ingredient is already in the pantry (ignoring
+            # capitalization), add to its quantity instead of a new row.
+            inventory = fetch_inventory(cursor)
+            existing = next(
+                (
+                    row for row in inventory
+                    if normalize_name(row["ingredientName"]) == normalize_name(ingredient_name)
+                    and normalize_name(row["unitOfMeasure"]) == normalize_name(unit)
+                ),
+                None,
+            )
+
+            if existing is not None:
+                cursor.execute(
+                    "UPDATE UserInventory SET quantity = quantity + ? WHERE inventoryID = ?",
+                    (item.quantity, existing["inventoryID"]),
+                )
+                conn.commit()
+
+                return {
+                    "success": True,
+                    "message": "Ingredient already in inventory — quantity updated.",
+                    "inventoryID": existing["inventoryID"],
+                    "ingredientName": existing["ingredientName"],
+                    "quantity": existing["quantity"] + item.quantity,
+                    "unitOfMeasure": existing["unitOfMeasure"],
+                }
+
             cursor.execute(
                 """
                 INSERT INTO UserInventory
@@ -163,7 +196,6 @@ def add_ingredient(item: IngredientInput):
             status_code=500,
             detail=f"Could not save ingredient: {exc}",
         ) from exc
-
 
 # --------------------------------------------------
 # 7. GET THE USER'S INVENTORY
@@ -300,50 +332,26 @@ def get_recipe_matches():
     
 @app.delete("/api/inventory/{item_id}")
 def delete_inventory_item(item_id: int):
-
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    try:
-        cursor.execute(
-            "DELETE FROM UserInventory WHERE ID = ?",
-            (item_id,)
-        )
-
-        if cursor.rowcount == 0:
-            raise HTTPException(
-                status_code=404,
-                detail="Inventory item not found"
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "DELETE FROM UserInventory WHERE inventoryID = ?",
+                (item_id,)
             )
 
-        conn.commit()
+            if cursor.rowcount == 0:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Inventory item not found"
+                )
 
-        return {
-            "message": "Inventory item deleted successfully",
-            "item_id": item_id
-        }
+            conn.commit()
 
-    finally:
-        cursor.close()
-        conn.close()
+            return {
+                "message": "Inventory item deleted successfully",
+                "item_id": item_id
+            }
+        finally:
+            cursor.close()
 
-@contextmanager
-def get_connection():
-    """Open a database connection and always close it."""
-
-    if not DATABASE_PATH.is_file():
-        raise FileNotFoundError(
-            f"Database file not found: {DATABASE_PATH}"
-        )
-
-    connection_string = (
-        r"DRIVER={Microsoft Access Driver (*.mdb, *.accdb)};"
-        f"DBQ={DATABASE_PATH};"
-    )
-
-    conn = pyodbc.connect(connection_string, timeout=5)
-
-    try:
-        yield conn
-    finally:
-        conn.close()

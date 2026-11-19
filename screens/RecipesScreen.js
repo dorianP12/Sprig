@@ -1,12 +1,17 @@
-// screens/RecipesScreen.js — Nov 8 2026, branch dorian-comment-pass
-// COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only
-// (plus tidied indentation in the error block — same code, same order).
-// Recipes = live recipe matches + "+ Add to Plan" (meal planner).
-// 1. Fetch GET /api/recipes/matches — match % is calculated server-side
-// 2. Each card shows match %, prep, on-hand / missing ingredients
-// 3. "+ Add to Plan" picks a day Mon–Sun and saves the recipe to the
-//    meal plan on the phone — Grocery reads that same plan.
-// 4. Error screen is centred, with a Retry button (see Home / For You).
+// screens/RecipesScreen.js — Nov 18 2026, detail view (tap a card)
+// Detail view first, Try Next second (Dorian, Nov 18).
+// What changed vs the Nov 8 commented version:
+// - Tapping a recipe card now opens a detail modal for that recipe:
+//   title, match %, prep + difficulty, On Hand list, Missing list,
+//   and "+ Add to Plan" (day picker lives inside the modal now, so
+//   the card tap and the Add button never fight each other).
+// - Everything else is unchanged: same GET /api/recipes/matches fetch,
+//   same field mapping, same meal-plan key Grocery reads, same
+//   "Planned:" labels and "Added: ... -> Day" message.
+// - Detail data comes only from what the backend already returns
+//   (id, title, matchPercentage, onHand, missing, prepTime,
+//   difficulty). No instructions, calories, or prices — the backend
+//   does not send those yet, so the modal does not show them.
 
 import React, { useState, useCallback } from 'react';
 import {
@@ -16,6 +21,7 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -44,6 +50,9 @@ export default function RecipesScreen() {
   const [plan, setPlan] = useState({});
   // Last add, for the "Added: Chicken and Rice → Mon ✓" message at the top.
   const [lastAdded, setLastAdded] = useState(null);
+  // Which recipe's detail modal is open (the whole recipe object,
+  // or null when no modal is open). Tapping a card sets this.
+  const [selected, setSelected] = useState(null);
 
   // Ask the backend which recipes match the SAVED inventory.
   // Pasha's endpoint is a GET (it reads the database itself) and returns
@@ -126,6 +135,13 @@ export default function RecipesScreen() {
     }
   };
 
+  // Close the detail modal. Clears the open day picker too, so the
+  // next recipe opened does not start with a picker already open.
+  const closeDetail = () => {
+    setSelected(null);
+    setPickerFor(null);
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
@@ -169,7 +185,10 @@ export default function RecipesScreen() {
         renderItem={({ item }) => {
           const plannedDays = plannedDaysFor(item.id);
           return (
-            <View style={styles.card}>
+            // Whole card is tappable — tap opens the detail modal.
+            // Add to Plan lives inside the modal, not on the card,
+            // so the two taps never fight each other.
+            <TouchableOpacity style={styles.card} onPress={() => setSelected(item)}>
               <Text style={styles.cardTitle}>
                 {item.title} ({item.matchPercentage}% Match)
               </Text>
@@ -185,37 +204,88 @@ export default function RecipesScreen() {
               {plannedDays.length > 0 && (
                 <Text style={styles.plannedText}>Planned: {plannedDays.join(', ')}</Text>
               )}
-              {/* Day picker replaces the "+ Add to Plan" button while open */}
-              {pickerFor === item.id ? (
-                <View style={styles.dayPicker}>
-                  <Text style={styles.dayPickerLabel}>Add to which day?</Text>
-                  <View style={styles.dayRow}>
-                    {DAYS.map((day) => (
-                      <TouchableOpacity
-                        key={day}
-                        style={styles.dayButton}
-                        onPress={() => addToPlan(item, day)}
-                      >
-                        <Text style={styles.dayButtonText}>{day}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  <TouchableOpacity onPress={() => setPickerFor(null)}>
-                    <Text style={styles.cancelText}>Cancel</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  style={styles.addButton}
-                  onPress={() => setPickerFor(item.id)}
-                >
-                  <Text style={styles.addButtonText}>+ Add to Plan</Text>
-                </TouchableOpacity>
-              )}
-            </View>
+              <Text style={styles.detailsHint}>Tap for details →</Text>
+            </TouchableOpacity>
           );
         }}
       />
+
+      {/* Detail modal — opens when a card is tapped. Shows the same
+          data the card already had, just bigger and complete: full
+          On Hand and Missing lists, plus Add to Plan. */}
+      <Modal
+        visible={selected !== null}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={closeDetail}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            {selected && (
+              <View>
+                <Text style={styles.modalTitle}>
+                  {selected.title} ({selected.matchPercentage}% Match)
+                </Text>
+                {selected.prepTime != null && (
+                  <Text style={styles.cardDetail}>
+                    Prep: {selected.prepTime} min · {selected.difficulty}
+                  </Text>
+                )}
+
+                <Text style={styles.sectionLabel}>On Hand</Text>
+                {selected.onHand.length > 0 ? (
+                  selected.onHand.map((name) => (
+                    <Text key={name} style={styles.listItem}>• {name}</Text>
+                  ))
+                ) : (
+                  <Text style={styles.listItem}>Nothing on hand yet.</Text>
+                )}
+
+                <Text style={styles.sectionLabel}>Missing — buy these</Text>
+                {selected.missing.length > 0 ? (
+                  selected.missing.map((name) => (
+                    <Text key={name} style={styles.missingText}>• {name}</Text>
+                  ))
+                ) : (
+                  <Text style={styles.listItem}>Nothing missing — you have it all.</Text>
+                )}
+
+                {/* Day picker replaces the "+ Add to Plan" button while open */}
+                {pickerFor === selected.id ? (
+                  <View style={styles.dayPicker}>
+                    <Text style={styles.dayPickerLabel}>Add to which day?</Text>
+                    <View style={styles.dayRow}>
+                      {DAYS.map((day) => (
+                        <TouchableOpacity
+                          key={day}
+                          style={styles.dayButton}
+                          onPress={() => addToPlan(selected, day)}
+                        >
+                          <Text style={styles.dayButtonText}>{day}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                    <TouchableOpacity onPress={() => setPickerFor(null)}>
+                      <Text style={styles.cancelText}>Cancel</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.addButton}
+                    onPress={() => setPickerFor(selected.id)}
+                  >
+                    <Text style={styles.addButtonText}>+ Add to Plan</Text>
+                  </TouchableOpacity>
+                )}
+
+                <TouchableOpacity style={styles.closeButton} onPress={closeDetail}>
+                  <Text style={styles.closeText}>Close</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -300,6 +370,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: 6,
   },
+  detailsHint: {
+    color: '#A8D08D',
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 8,
+  },
   addedNote: {
     color: '#A8D08D',
     fontSize: 14,
@@ -354,5 +430,51 @@ const styles = StyleSheet.create({
     color: '#9a9a8a',
     fontSize: 13,
     marginTop: 4,
+  },
+  // Detail modal styles
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: '#222616',
+    borderColor: '#7A9A3A',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
+  },
+  modalTitle: {
+    color: '#F0EDD8',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  sectionLabel: {
+    color: '#F0EDD8',
+    fontSize: 14,
+    fontWeight: '700',
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  listItem: {
+    color: '#F0EDD8',
+    fontSize: 14,
+    marginTop: 2,
+  },
+  closeButton: {
+    borderWidth: 1,
+    borderColor: '#7A9A3A',
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginTop: 14,
+    alignSelf: 'flex-start',
+  },
+  closeText: {
+    color: '#A8D08D',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
