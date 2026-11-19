@@ -229,6 +229,14 @@ def get_inventory():
             detail=f"Could not retrieve inventory: {exc}",
         ) from exc
 
+@app.delete("/api/inventory/{item_id}")
+def delete_inventory_item(item_id: int):
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM UserInventory WHERE inventoryID = ?", (item_id,))
+        conn.commit()
+        return {"message": "Ingredient removed from inventory."}
+
 
 
 # --------------------------------------------------
@@ -370,11 +378,8 @@ def get_recipe_matches():
             )
         )
 
-        return {
-            "totalRecipes": len(results),
-            "matches": results
-        }
-
+        return results
+    
     except Exception as exc:
         raise HTTPException(
             status_code=500,
