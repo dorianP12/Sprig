@@ -9,6 +9,25 @@ Built by **Nimbus Consulting** for CIS-2790 (College of DuPage):
 - Pasha — backend (Python / FastAPI)
 - Shane — database (Microsoft Access via ODBC)
 
+## What's new — Nov 18 beta
+
+- **Tap a recipe for details.** On Recipes and For You, tapping a card
+  opens the recipe: match %, prep time and difficulty, full On Hand
+  list, full Missing list, and Add to Plan. Cards show at most 3
+  items per list — the full list is in the detail view.
+- **Try next — buy a few things.** On For You, recipes under 50%
+  match are grouped separately. Adding one to your plan puts its
+  missing ingredients on the Grocery shopping list.
+- **Remove from pantry works.** `DELETE /api/inventory/{id}` is fixed
+  and removes the item instead of returning a 500.
+- **Database expanded (Nov 13).** The database now holds 10 recipes,
+  20 catalog ingredients, and 60 sample prices across three fictional
+  stores, plus nutrition fields and expiry dates. Note: the matches
+  endpoint currently returns 3 recipes and does not yet return
+  nutrition, expiry, or prices — those fields are in the database,
+  not in the API response yet.
+
+
 ## How it works
 - The app (React Native) talks to a FastAPI backend over HTTP.
 - The backend reads/writes a Microsoft Access database (`SprigDatabase.accdb`) with pyodbc.
