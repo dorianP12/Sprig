@@ -23,6 +23,7 @@ import RecipesScreen from './screens/RecipesScreen';
 import ForYouScreen from './screens/ForYouScreen';
 import GroceryScreen from './screens/GroceryScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import CreateRecipeScreen from './screens/CreateRecipeScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -170,6 +171,16 @@ export default function App() {
             options={{
               headerShown: true,
               title: 'Profile & Settings',
+              headerStyle: { backgroundColor: '#222616' },
+              headerTintColor: '#F0EDD8',
+            }}
+          />
+          <Stack.Screen
+            name="CreateRecipe"
+            component={CreateRecipeScreen}
+            options={{
+              headerShown: true,
+              title: 'Create Recipe',
               headerStyle: { backgroundColor: '#222616' },
               headerTintColor: '#F0EDD8',
             }}

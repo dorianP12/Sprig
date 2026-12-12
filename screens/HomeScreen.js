@@ -3,7 +3,7 @@
 // (plus tidied indentation in the profile-load block — same code).
 // Home = the dashboard, 8 sections in Figma order:
 // 1 Header (greeting + avatar), 2 Pantry pills, 3 Today's Macros,
-// 4 What Are Macros?, 5 AI Meals for Tonight, 6 Weekly Grocery Deals,
+// 4 What Are Macros?, 5 Best Matches for Tonight, 6 Weekly Grocery Deals,
 // 7 Meal Prep, 8 Reduce Food Waste.
 // LIVE where the backend has it, SAMPLE where it doesn't — every
 // sample is marked in a comment below, so the walkthrough can say
@@ -101,7 +101,7 @@ export default function HomeScreen({ navigation }) {
   // addToMacros so one recipe cannot be counted twice.
   const [addedIds, setAddedIds] = useState([]);
   // Profile name / avatar / goals, loaded from the phone (Profile tab).
-  // The greeting shows the account user's name, never a hardcoded one.
+  // The greeting shows the user's name, never a hardcoded one.
   const [userName, setUserName] = useState(DEFAULT_PROFILE.name);
   const [avatar, setAvatar] = useState(DEFAULT_PROFILE.avatar);
   const [macroGoals, setMacroGoals] = useState (MACRO_GOALS);
@@ -332,10 +332,10 @@ export default function HomeScreen({ navigation }) {
           </View>
         )}
 
-        {/* 5. AI Meals for Tonight — live matches (best first), but
+        {/* 5. Best Matches for Tonight — live matches (best first), but
             calories shown are SAMPLE_NUTRITION, not backend data. */}
         <View style={styles.rowBetween}>
-          <Text style={styles.sectionTitle}>AI Meals for Tonight</Text>
+          <Text style={styles.sectionTitle}>Best Matches for Tonight</Text>
           <TouchableOpacity onPress={() => navigation?.navigate('Recipes')}>
             <Text style={styles.linkText}>See all</Text>
           </TouchableOpacity>

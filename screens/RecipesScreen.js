@@ -39,8 +39,7 @@ const MATCHES_URL = `${API_BASE}/api/recipes/matches`;
 export const MEAL_PLAN_KEY = 'sprig_meal_plan_v1';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-export default function RecipesScreen() {
-  const [recipes, setRecipes] = useState([]);
+export default function RecipesScreen({ navigation }) {  const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   // Which recipe's day picker is open (recipe id, or null if none).
@@ -178,6 +177,12 @@ export default function RecipesScreen() {
       <Text style={styles.subtitle}>
         {recipes.length} recipe{recipes.length === 1 ? '' : 's'} matched to your pantry
       </Text>
+      <TouchableOpacity
+  style={styles.createButton}
+  onPress={() => navigation.navigate('CreateRecipe')}
+>
+  <Text style={styles.createButtonText}>+ Create Recipe</Text>
+</TouchableOpacity>
       {lastAdded && <Text style={styles.addedNote}>Added: {lastAdded} ✓</Text>}
       <FlatList
         data={recipes}
@@ -330,7 +335,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
   },
-  retryButton: {
+  createButton: {
+  backgroundColor: '#7A9A3A',
+  borderRadius: 8,
+  paddingVertical: 12,
+  alignItems: 'center',
+  marginTop: 12,
+  marginBottom: 12,
+},
+createButtonText: {
+  color: '#181A0C',
+  fontSize: 15,
+  fontWeight: '700',
+},
+retryButton: {
     backgroundColor: '#7A9A3A',
     paddingHorizontal: 18,
     paddingVertical: 10,

@@ -101,7 +101,7 @@ export default function ProfileScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.list}>
         <Text style={styles.heading}>Profile &amp; Settings</Text>
         <Text style={styles.note}>
-          Saved on this device. When accounts arrive, these will move to your account.
+          Saved on this device. 
         </Text>
 
         {/* Display name — shown in Home's greeting ("Good evening, Dorian") */}
