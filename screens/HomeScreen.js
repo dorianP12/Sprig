@@ -23,6 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PROFILE_KEY, DEFAULT_PROFILE } from './ProfileScreen';
+import { MEAL_PLAN_KEY } from './RecipesScreen';
 
 const INVENTORY_URL = 'http://10.0.2.2:8000/api/inventory';
 const MATCHES_URL = 'http://10.0.2.2:8000/api/recipes/matches';
@@ -105,6 +106,7 @@ export default function HomeScreen({ navigation }) {
   const [userName, setUserName] = useState(DEFAULT_PROFILE.name);
   const [avatar, setAvatar] = useState(DEFAULT_PROFILE.avatar);
   const [macroGoals, setMacroGoals] = useState (MACRO_GOALS);
+  const [mealPlan, setMealPlan] = useState({});
 
   // Load Home: profile first (name/avatar/goals from the phone),
   // then pantry + recipe matches from the backend in parallel.
@@ -122,7 +124,13 @@ export default function HomeScreen({ navigation }) {
           if (prof.goals) setMacroGoals(prof.goals);
         }
       } catch (e) {}
-      const [invRes, matchRes] = await Promise.all([
+      try {
+  const planRaw = await AsyncStorage.getItem(MEAL_PLAN_KEY);
+  setMealPlan(planRaw ? JSON.parse(planRaw) : {});
+} catch (e) {
+  setMealPlan({});
+}
+const [invRes, matchRes] = await Promise.all([
         fetch(INVENTORY_URL),
         fetch(MATCHES_URL),
       ]);
@@ -214,6 +222,7 @@ export default function HomeScreen({ navigation }) {
   // Progress ring / bar %, capped at 100 so going over goal does not overflow.
   const pct = (row) => Math.min(100, Math.round((row.value / row.goal) * 100));
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const plannedCount = days.reduce((sum, d) => sum + (mealPlan[d] || []).length, 0);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -381,9 +390,9 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
 
-        {/* 7. This Week's Meal Prep — Figma empty state only. It does
-            NOT read the meal plan yet (Grocery does), so it still says
-            "No meals planned yet" even when Mon has a meal planned. */}
+        {/* 7. This Week's Meal Prep — reads the same meal plan
+    Recipes writes and Grocery reads; lists planned days,
+    or the empty state when nothing is planned. */}
         <View style={styles.rowBetween}>
           <Text style={styles.sectionTitle}>This Week's Meal Prep</Text>
           <TouchableOpacity onPress={() => navigation?.navigate('Grocery')}>
@@ -392,12 +401,24 @@ export default function HomeScreen({ navigation }) {
         </View>
         <TouchableOpacity style={styles.card} onPress={() => navigation?.navigate('Grocery')}>
           <View style={styles.dayStrip}>
-            {days.map((d) => (
-              <Text key={d} style={styles.dayText}>{d}</Text>
-            ))}
-          </View>
-          <Text style={styles.emptyText}>No meals planned yet — tap to start your week</Text>
-        </TouchableOpacity>
+  {days.map((d) => {
+    const count = (mealPlan[d] || []).length;
+    return (
+      <View key={d} style={styles.dayColumn}>
+        <Text style={styles.dayText}>{d}</Text>
+        <Text style={[styles.dayCount, count > 0 && styles.dayCountPlanned]}>
+          {count > 0 ? count : '–'}
+        </Text>
+      </View>
+    );
+  })}
+</View>
+<Text style={styles.emptyText}>
+  {plannedCount > 0
+    ? `${plannedCount} meal${plannedCount === 1 ? '' : 's'} planned — tap to open planner`
+    : 'No meals planned yet — tap to start your week'}
+</Text>
+</TouchableOpacity>
 
         {/* 8. Reduce Food Waste — SAMPLE static cards (eggs / broccoli),
             not derived from the pantry or expiry dates. */}
@@ -478,6 +499,9 @@ const styles = StyleSheet.create({
   dealsButtonText: { color: '#F0EDD8', fontWeight: '700', fontSize: 13 },
   dayStrip: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   dayText: { fontSize: 12, color: '#CFCFB0' },
+  dayColumn: { alignItems: 'center', flex: 1 },
+  dayCount: { fontSize: 14, color: '#9a9a8a', marginTop: 2 },
+  dayCountPlanned: { color: '#7A9A3A', fontWeight: '700' },
   emptyText: { fontSize: 13, color: '#CFCFB0', textAlign: 'center' },
   wasteRow: { flexDirection: 'row', gap: 10 },
   wasteCard: { flex: 1, backgroundColor: '#222616', borderColor: '#3A3F22', borderWidth: 1, borderRadius: 12, padding: 12 },
