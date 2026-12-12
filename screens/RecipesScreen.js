@@ -70,6 +70,7 @@ export default function RecipesScreen({ navigation }) {  const [recipes, setReci
         matchPercentage: row.matchPercentage,
         onHand: row.onHand,
         missing: row.missing,
+        requiredIngredientDetails: row.requiredIngredientDetails || [],
         prepTime: row.prepTime,
         difficulty: row.difficulty,
       }));

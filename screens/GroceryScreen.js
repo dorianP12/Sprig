@@ -123,17 +123,24 @@ export default function GroceryScreen({ navigation }) {
   const dayMeals = plan[selectedDay] || [];
 
   // Shopping list: missing items for PLANNED meals only, combined
-  // across the whole week and counted. The key is lowercased so
-  // "Spinach" and "spinach" count as one ingredient. Sorted A–Z.
-  const counts = {};
-  allPlanned.forEach((r) => {
-    (r.missing || []).forEach((name) => {
-      const key = String(name).toLowerCase();
-      if (!counts[key]) counts[key] = { name: String(name), count: 0 };
-      counts[key].count += 1;
-    });
+// across the whole week by ingredient + unit, with real amounts
+// summed (200 grams + 200 grams = 400 grams). Old saved plans
+// without quantity details fall back to a recipe count.
+const amounts = {};
+allPlanned.forEach((r) => {
+  (r.missing || []).forEach((name) => {
+    const detail = (r.requiredIngredientDetails || []).find(
+      (d) => String(d.ingredientName).toLowerCase() === String(name).toLowerCase()
+    );
+    const unit = detail ? detail.unitOfMeasure : '';
+    const quantity = detail ? Number(detail.requiredQuantity) || 0 : 0;
+    const key = `${String(name).toLowerCase()}|${String(unit).toLowerCase()}`;
+    if (!amounts[key]) amounts[key] = { name: String(name), unit, quantity: 0, count: 0 };
+    amounts[key].quantity += quantity;
+    amounts[key].count += 1;
   });
-  const items = Object.values(counts).sort((a, b) => a.name.localeCompare(b.name));
+});
+const items = Object.values(amounts).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <SafeAreaView style={styles.container}>
@@ -210,7 +217,7 @@ export default function GroceryScreen({ navigation }) {
               For {allPlanned.length} planned meal{allPlanned.length === 1 ? '' : 's'} this week
             </Text>
             {items.map((item) => {
-              const key = item.name.toLowerCase();
+              const key = `${item.name.toLowerCase()}|${String(item.unit || '').toLowerCase()}`;
               const isChecked = checked.includes(key);
               return (
                 <TouchableOpacity
@@ -224,7 +231,11 @@ export default function GroceryScreen({ navigation }) {
                   <Text style={[styles.itemName, isChecked && styles.itemChecked]}>
                     {displayName(item.name, item.count)}
                   </Text>
-                  <Text style={styles.itemCount}>×{item.count}</Text>
+                  <Text style={styles.itemCount}>
+                    {item.quantity > 0
+                      ? `${Number(item.quantity.toFixed(2))} ${item.unit}`
+                      : `×${item.count}`}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
