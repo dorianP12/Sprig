@@ -71,6 +71,7 @@ export default function RecipesScreen({ navigation }) {  const [recipes, setReci
         onHand: row.onHand,
         missing: row.missing,
         requiredIngredientDetails: row.requiredIngredientDetails || [],
+        instructions: row.instructions || '',
         prepTime: row.prepTime,
         difficulty: row.difficulty,
       }));
@@ -255,6 +256,13 @@ export default function RecipesScreen({ navigation }) {  const [recipes, setReci
                 ) : (
                   <Text style={styles.listItem}>Nothing missing — you have it all.</Text>
                 )}
+
+                <Text style={styles.sectionLabel}>Instructions</Text>
+                <Text style={styles.listItem}>
+                  {selected.instructions
+                    ? selected.instructions
+                    : 'No instructions provided yet.'}
+                </Text>
 
                 {/* Day picker replaces the "+ Add to Plan" button while open */}
                 {pickerFor === selected.id ? (
