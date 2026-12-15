@@ -79,7 +79,7 @@ class IngredientInput(BaseModel):
 class RecipeIngredientInput(BaseModel):
     """One ingredient selected from IngredientCatalog for a new recipe."""
 
-    ingredientID: int = Field(gt=0)
+    ingredientName: str = Field(min_length=1, max_length=150)
     requiredQuantity: float = Field(gt=0)
     unitOfMeasure: str = Field(min_length=1, max_length=40)
 
@@ -423,30 +423,45 @@ def create_recipe(recipe: RecipeCreateInput):
 
     cleaned_ingredients = []
     for ingredient in recipe.ingredients:
+        name = ingredient.ingredientName.strip()
         unit = ingredient.unitOfMeasure.strip()
+        if not name:
+            raise HTTPException(
+                status_code=422,
+                detail="Each ingredient must have a name.",
+            )
         if not unit:
             raise HTTPException(
                 status_code=422,
                 detail="Each ingredient must have a unit of measure.",
             )
-        cleaned_ingredients.append((ingredient.ingredientID, ingredient.requiredQuantity, unit))
+        cleaned_ingredients.append((name, ingredient.requiredQuantity, unit))
 
     try:
         with get_connection() as conn:
             cursor = conn.cursor()
 
             try:
-                # Validate catalog IDs before inserting the parent recipe.
-                for ingredient_id, _, _ in cleaned_ingredients:
-                    cursor.execute(
-                        "SELECT ingredientID FROM IngredientCatalog WHERE ingredientID = ?",
-                        (ingredient_id,),
-                    )
-                    if cursor.fetchone() is None:
-                        raise HTTPException(
-                            status_code=422,
-                            detail=f"Ingredient ID {ingredient_id} does not exist in IngredientCatalog.",
+                # Resolve ingredient names to catalog IDs, creating any
+                # missing catalog entries (category 'Other') so users can
+                # create recipes with ingredients Sprig has not seen yet.
+                cursor.execute("SELECT ingredientID, name FROM IngredientCatalog")
+                catalog = {
+                    normalize_name(row[1]): row[0]
+                    for row in cursor.fetchall()
+                    if row[1]
+                }
+                resolved_ingredients = []
+                for name, quantity, unit in cleaned_ingredients:
+                    key = normalize_name(name)
+                    if key not in catalog:
+                        cursor.execute(
+                            "INSERT INTO IngredientCatalog (name, category) VALUES (?, ?)",
+                            (name, "Other"),
                         )
+                        cursor.execute("SELECT @@IDENTITY")
+                        catalog[key] = cursor.fetchone()[0]
+                    resolved_ingredients.append((catalog[key], quantity, unit))
 
                 # Insert the parent recipe. The Access field is recipeTitle,
                 # although the request JSON property is title.
@@ -474,7 +489,7 @@ def create_recipe(recipe: RecipeCreateInput):
                 new_recipe_id = cursor.fetchone()[0]
 
                 # Insert one relationship row for each selected ingredient.
-                for ingredient_id, quantity, unit in cleaned_ingredients:
+                for ingredient_id, quantity, unit in resolved_ingredients:
                     cursor.execute(
                         """
                         INSERT INTO RecipeIngredient
