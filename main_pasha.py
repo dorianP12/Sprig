@@ -21,9 +21,7 @@ app = FastAPI(
 # Assumes this file is stored at: Sprig/backend/main_pasha.py
 # The current repository database path is:
 # Sprig/01_Database/database/SprigDatabase.accdb
-PROJECT_ROOT = Path(
-    r"C:\Users\pavel\Documents\GitHub\Sprig"
-)
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 DEFAULT_DATABASE_PATH = (
     PROJECT_ROOT
@@ -159,7 +157,10 @@ def fetch_recipe_matches(cursor, only_recipe_id: Optional[int] = None):
             R.recipeTitle,
             R.prepTime,
             R.difficulty,
-            IC.name AS ingredientName
+IC.name AS ingredientName,
+            R.instructions,
+            RI.requiredQuantity,
+            RI.unitOfMeasure
         FROM
             (Recipe AS R
             LEFT JOIN RecipeIngredient AS RI
@@ -184,13 +185,21 @@ def fetch_recipe_matches(cursor, only_recipe_id: Optional[int] = None):
                 "recipeTitle": row[1],
                 "prepTime": row[2],
                 "difficulty": row[3],
-                "requiredIngredients": [],
+                "requiredIngredients": [], "instructions": row[5],
+"requiredIngredientDetails": [],
             }
 
         # With LEFT JOIN, ingredientName is None when a recipe has no
         # ingredient rows. Do not count that as a real ingredient.
         if row[4] is not None:
             recipes[recipe_id]["requiredIngredients"].append(row[4])
+            recipes[recipe_id]["requiredIngredientDetails"].append(
+    {
+        "ingredientName": row[4],
+        "requiredQuantity": float(row[6]) if row[6] is not None else 0,
+        "unitOfMeasure": row[7] or "",
+    }
+)
 
     results = []
 
@@ -224,6 +233,9 @@ def fetch_recipe_matches(cursor, only_recipe_id: Optional[int] = None):
                 "matchPercentage": match_percentage,
                 "onHand": on_hand,
                 "missing": missing,
+                "instructions": recipe["instructions"],
+"requiredIngredients": recipe["requiredIngredients"],
+"requiredIngredientDetails": recipe["requiredIngredientDetails"],
             }
         )
 
