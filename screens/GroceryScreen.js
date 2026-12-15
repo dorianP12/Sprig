@@ -1,10 +1,9 @@
 // screens/GroceryScreen.js — Nov 8 2026, branch dorian-comment-pass
 // COMMENT PASS ONLY (Issue #5) — no behaviour changed, comments only.
-// Grocery = Weekly Schedule + planned meals + shopping list + stores.
+// Grocery = Weekly Schedule + planned meals + shopping list.
 // 1. Weekly Schedule header + 7-day strip (Mon–Sun, Figma layout)
 // 2. "[Day]'s Meals" — planned recipes for the selected day, or empty state
 // 3. Shopping List — missing items for PLANNED meals only, combined + counted
-// 4. Choose a Store — beta stores, no prices yet
 // 5. Allergy reminder — exact Figma wording
 // The meal plan is saved on the phone (AsyncStorage), not the backend —
 // Recipes writes it, Grocery reads it. See MEAL_PLAN_KEY below.
@@ -30,16 +29,6 @@ const MEAL_PLAN_KEY = 'sprig_meal_plan_v1';
 // leaving the tab. Shape: ["spinach", "garlic", ...] — lowercased names.
 const CHECKED_KEY = 'sprig_grocery_checked_v1';
 
-// Stores for the beta (Dorian, Nov 8) — replacing Figma's
-// FreshMart / GreenGrocer / Whole Foods. No prices yet: Dorian is
-// collecting real prices in-store at these four. No fake addresses,
-// distances or ratings either — those appear when real data lands.
-const STORES = [
-  { name: "Tony's", badge: 'A', color: '#7A9A3A' },
-  { name: 'Target', badge: 'B', color: '#E8C547' },
-  { name: 'Aldi', badge: 'C', color: '#E67E22' },
-  { name: "Mariano's", badge: 'D', color: '#A8D08D' },
-];
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -58,7 +47,6 @@ export default function GroceryScreen({ navigation }) {
   const [plan, setPlan] = useState({});
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState('Mon');
-  const [selectedStore, setSelectedStore] = useState("Tony's");
   const [checked, setChecked] = useState([]);
 
   // Load the plan and the check-offs together, in one go.
@@ -242,30 +230,10 @@ const items = Object.values(amounts).sort((a, b) => a.name.localeCompare(b.name)
           </>
         )}
 
-        {/* 4. Choose a Store — tap a card to select it; no prices yet (see STORES above) */}
-        <Text style={styles.sectionTitle}>Choose a Store</Text>
-        <Text style={styles.note}>Prices coming soon — Dorian is collecting them in-store.</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontal}>
-          {STORES.map((store) => (
-            <TouchableOpacity
-              key={store.name}
-              style={[styles.storeCard, selectedStore === store.name && styles.storeCardSelected]}
-              onPress={() => setSelectedStore(store.name)}
-            >
-              <View style={[styles.storeBadge, { backgroundColor: store.color }]}>
-                <Text style={styles.storeBadgeText}>{store.badge}</Text>
-              </View>
-              <Text style={styles.storeName}>{store.name}</Text>
-              <Text style={styles.cardDetail}>Prices coming soon</Text>
-              {selectedStore === store.name && <Text style={styles.selectedPill}>Selected</Text>}
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
         {/* 5. Allergy reminder — exact Figma wording, do not paraphrase */}
         <View style={styles.allergyCard}>
           <Text style={styles.allergyText}>
-            ⚠️ Allergy reminder: Always verify ingredient labels at the store. Prices and availability may vary. Sprig is not liable for pricing discrepancies or allergen content in purchased items.
+            ⚠️ Allergy reminder: Always verify ingredient labels at the store. Sprig is not liable for allergen content in purchased items.
           </Text>
         </View>
         <View style={{ height: 16 }} />

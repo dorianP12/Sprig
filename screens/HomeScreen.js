@@ -3,7 +3,7 @@
 // (plus tidied indentation in the profile-load block — same code).
 // Home = the dashboard, 8 sections in Figma order:
 // 1 Header (greeting + avatar), 2 Pantry pills, 3 Today's Macros,
-// 4 What Are Macros?, 5 Best Matches for Tonight, 6 Weekly Grocery Deals,
+// 4 What Are Macros?, 5 Best Matches for Tonight, 6 Shopping List,
 // 7 Meal Prep, 8 Reduce Food Waste.
 // LIVE where the backend has it, SAMPLE where it doesn't — every
 // sample is marked in a comment below, so the walkthrough can say
@@ -223,6 +223,9 @@ const [invRes, matchRes] = await Promise.all([
   const pct = (row) => Math.min(100, Math.round((row.value / row.goal) * 100));
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const plannedCount = days.reduce((sum, d) => sum + (mealPlan[d] || []).length, 0);
+  const shoppingCount = new Set(
+    days.flatMap((d) => (mealPlan[d] || []).flatMap((r) => (r.missing || []).map((n) => n.toLowerCase())))
+  ).size;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -372,20 +375,20 @@ const [invRes, matchRes] = await Promise.all([
           })}
         </ScrollView>
 
-        {/* 6. Weekly Grocery Deals — SAMPLE: "$8.40 potential savings"
+        {/* 6. Shopping List — SAMPLE: "{shoppingCount} {shoppingCount === 1 ? 'ingredient to buy' : 'ingredients to buy'}"
             is hardcoded, not calculated from missing
             ingredients or real store prices. Button opens Grocery. */}
         <Text style={styles.eyebrow}>THIS WEEK</Text>
         <View style={styles.dealsCard}>
-          <Text style={styles.dealsHeading}>Weekly Grocery Deals 🏷️</Text>
-          <Text style={styles.dealsSub}>Save on missing ingredients</Text>
+          <Text style={styles.dealsHeading}>Shopping List 🏷️</Text>
+          <Text style={styles.dealsSub}>Missing ingredients for your planned meals</Text>
           <View style={styles.rowBetween}>
             <View>
-              <Text style={styles.dealsAmount}>$8.40</Text>
-              <Text style={styles.dealsSub}>potential savings</Text>
+              <Text style={styles.dealsAmount}>{shoppingCount}</Text>
+              <Text style={styles.dealsSub}>{shoppingCount === 1 ? 'ingredient to buy' : 'ingredients to buy'}</Text>
             </View>
             <TouchableOpacity style={styles.dealsButton} onPress={() => navigation?.navigate('Grocery')}>
-              <Text style={styles.dealsButtonText}>View Deals →</Text>
+              <Text style={styles.dealsButtonText}>View List →</Text>
             </TouchableOpacity>
           </View>
         </View>
